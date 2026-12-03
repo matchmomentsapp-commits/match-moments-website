@@ -182,3 +182,4 @@ footer nav a:hover{text-decoration:underline}
 /* section colours, matching the cards and app */
 .chips{gap:7px}
 .chips li{background:var(--sc);color:var(--st);border:0;padding:5px 12px;font-weight:800}
+.anatomy span strong{color:var(--chalk);font-weight:800}
