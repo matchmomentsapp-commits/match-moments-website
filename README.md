@@ -4,6 +4,5 @@ Website for the Match Moments app, hosted on GitHub Pages. Plain HTML/CSS, no bu
 
 - `/` home page
 - `/privacy/` privacy policy (used by the App Store and Google Play)
-- `/support/` support page (App Store support URL)
 
 Edit the HTML files directly. Pushing to `main` publishes the changes.
