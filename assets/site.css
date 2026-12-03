@@ -179,3 +179,6 @@ footer nav a:hover{text-decoration:underline}
 .pk.f .pa,.pk.a .pa{font-size:clamp(22px,3vw,32px)}
 .pk .pn{font-size:clamp(11px,1.3vw,14px)}
 .pk.f .pn,.pk.a .pn{letter-spacing:.04em;font-size:clamp(10px,1.1vw,12px)}
+/* section colours, matching the cards and app */
+.chips{gap:7px}
+.chips li{background:var(--sc);color:var(--st);border:0;padding:5px 12px;font-weight:800}
