@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://match-moments.com/sitemap.xml
