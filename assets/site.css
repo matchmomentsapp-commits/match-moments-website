@@ -190,10 +190,4 @@ footer nav a:hover{text-decoration:underline}
 .btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);text-decoration:none;font-weight:900;font-size:18px;padding:14px 24px;border-radius:14px;min-height:52px}
 .btn:hover{filter:brightness(1.08)}
 .btn.dark{background:var(--ink);color:var(--gold);margin-top:26px}
-.nav a.navcta{color:var(--ink);background:var(--gold)}
-.nav a.navcta:hover{color:var(--ink);background:var(--gold);filter:brightness(1.08)}
 .hero .ctas{margin-top:26px}
-@media (max-width:560px){.top .nav a:not(.navcta){display:none}.top .wrap{flex-wrap:nowrap}}
-.nav a.navcta{white-space:nowrap;flex:none}
-@media (max-width:560px){.top .nav{flex:none}.top .logo{min-width:0}.top .logo span{white-space:nowrap}}
-@media (max-width:360px){.top .logo{font-size:17px;gap:8px}.top .logo svg{width:30px;height:30px}.top .nav a.navcta{padding:8px 12px;font-size:14px}}
