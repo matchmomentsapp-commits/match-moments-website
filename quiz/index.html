@@ -929,7 +929,7 @@ function card(){
  stage.innerHTML=`<div class="qcard" style="--acc:${m.SC[c.s][0]};--acct:${m.SC[c.s][1]}"><div class="inner">${f}${b}</div></div>`;
  const qc=stage.querySelector(".qcard"),lis=[...qc.querySelectorAll(".front .opts li")];
  lis.forEach((li,j)=>{li.tabIndex=0;li.setAttribute("role","button");li.setAttribute("aria-label","Answer "+"ABC"[j]+": "+li.textContent.slice(1));
-  li.addEventListener("click",()=>answer(c,j,lis,qc));li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();answer(c,j,lis,qc)}})});
+  li.addEventListener("click",e=>{e.stopPropagation();answer(c,j,lis,qc)});li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();answer(c,j,lis,qc)}})});
  const nx=app.querySelector("#next");nx.hidden=true;
  const fb=app.querySelector("#fb");fb.className="fb";fb.innerHTML="";
  board();window.scrollTo(0,0);fit();
@@ -953,8 +953,9 @@ function answer(c,j,lis,qc){
  board();
  S.t=setTimeout(()=>{qc.classList.add("flipped");window.scrollTo({top:0,behavior:"smooth"})},850);
  qc.tabIndex=0;qc.setAttribute("aria-label","Card. Tap to turn over.");
- qc.addEventListener("click",e=>{clearTimeout(S.t);qc.classList.toggle("flipped")});
- qc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(S.t);qc.classList.toggle("flipped")}});
+ const toTop=()=>{if(qc.classList.contains("flipped"))window.scrollTo({top:0,behavior:"smooth"})};
+ qc.addEventListener("click",e=>{clearTimeout(S.t);qc.classList.toggle("flipped");toTop()});
+ qc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(S.t);qc.classList.toggle("flipped");toTop()}});
 }
 function next(){clearTimeout(S.t);if(S.i+1<S.q.length){S.i++;card()}else results()}
 
