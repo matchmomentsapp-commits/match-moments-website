@@ -183,3 +183,14 @@ footer nav a:hover{text-decoration:underline}
 .chips{gap:7px}
 .chips li{background:var(--sc);color:var(--st);border:0;padding:5px 12px;font-weight:800}
 .anatomy span strong{color:var(--chalk);font-weight:800}
+
+/* quiz call to action */
+.ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0}
+.ctas>span{color:var(--soft);font-size:15px;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);text-decoration:none;font-weight:900;font-size:18px;padding:14px 24px;border-radius:14px;min-height:52px}
+.btn:hover{filter:brightness(1.08)}
+.btn.dark{background:var(--ink);color:var(--gold);margin-top:26px}
+.nav a.navcta{color:var(--ink);background:var(--gold)}
+.nav a.navcta:hover{color:var(--ink);background:var(--gold);filter:brightness(1.08)}
+.hero .ctas{margin-top:26px}
+@media (max-width:560px){.top .nav a:not(.navcta){display:none}.top .wrap{flex-wrap:nowrap}}

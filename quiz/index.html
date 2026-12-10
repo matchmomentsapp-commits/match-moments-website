@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Soccer Quiz: Match Moments</title>
+<meta name="description" content="Try the free Match Moments soccer quiz. Five real match moments from each age pack (U5–9, U10–13 and U14+). Pick A, B or C, then flip the card to see the best option and why.">
+<meta name="theme-color" content="#101e17">
+<link rel="canonical" href="https://match-moments.com.au/quiz/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Match Moments free quiz: Read the moment. Make your call. Flip it.">
+<meta property="og:description" content="Five free soccer moments from each age pack. Pick your option, then flip the card to see the best choice and why.">
+<meta property="og:url" content="https://match-moments.com.au/quiz/">
+<meta property="og:image" content="https://match-moments.com.au/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/archivo-latin-1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Layout: matchday scoreboard on dark grass. Paper flip-cards stay the hero; one card per screen, big tap targets. */
+:root{--grass:#101e17;--turf:#1d4a35;--turf2:#25593f;--line:#34624c;--chalk:#f6f4ec;--ink:#14231b;--gold:#f5c518;--good:#1c7a45;--goodbg:#d9f2e1;--bad:#d9453b;--badbg:#fde1de;--mute:#55655b;--soft:#a9bfb1;--c-f:#2fc4a8;--c-i:#f08a1c;--c-a:#a98af0;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--grass);color:var(--chalk);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;padding-top:max(18px,calc(env(safe-area-inset-top,0px) + 8px));padding-bottom:max(36px,calc(env(safe-area-inset-bottom,0px) + 16px));-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.opts li:focus-visible,.qcard:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#app{max-width:760px;margin:0 auto;min-width:0}
+.logoplate{display:inline-flex;background:var(--chalk);border-radius:12px;padding:6px 12px}
+.logoplate svg{height:34px;width:auto;display:block}
+.eyebrow{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+h1{margin:0;font-size:clamp(34px,9vw,54px);line-height:1;font-weight:900;letter-spacing:-.025em;text-wrap:balance}
+h1 sup{font-size:.3em;font-weight:800;vertical-align:super;opacity:.8;margin-left:3px;letter-spacing:0}
+h3{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.lead{margin:0;max-width:46ch;color:#dfe9e2}
+.home{display:grid;gap:22px}
+.packs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.pack{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;align-content:start;background:var(--turf);border:2px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.pack:hover{border-color:var(--gold)}
+.pack:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pack .age{font-size:clamp(40px,12vw,52px);font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--pc)}
+.pack .nm{font-size:19px;font-weight:800}
+.pack p{margin:0;font-size:14px;color:#cfe0d5}
+.pack .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
+.pack .meta b{color:var(--gold)}
+.foot0{margin-top:6px;font-size:12px;color:var(--soft)}
+.back0{all:unset;cursor:pointer;font-weight:700;color:var(--soft);padding:6px 0}
+.back0:hover{color:var(--chalk)}
+.back0:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.setup{display:grid;gap:20px;max-width:560px}
+.setup h2{margin:0;font-size:clamp(28px,8vw,40px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+.setup h2 span{color:var(--pc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:transparent;color:var(--soft);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
+.chip small{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--sc);border-color:var(--sc);color:var(--st)}
+.chip[aria-pressed="true"] i{background:var(--st)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.seg button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:12px 6px;font-weight:800;font-size:16px;color:var(--soft);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
+.go{display:block;width:100%;background:var(--gold);color:var(--ink);border:0;border-radius:14px;min-height:56px;padding:12px 18px;font-weight:900;font-size:18px;letter-spacing:.01em}
+.go[hidden]{display:none}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.go.alt{background:transparent;color:var(--chalk);border:2px solid var(--line)}
+.qwrap{max-width:420px;margin:0 auto;display:grid;gap:12px}
+.board{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:stretch;background:#0a140f;border:1px solid var(--line);border-radius:14px;padding:6px}
+.board .q{background:transparent;border:0;color:var(--soft);font-weight:700;font-size:13px;padding:0 10px;border-radius:10px}
+.board .q:hover{background:#16281f}
+.cell{display:grid;align-content:center;justify-items:center;padding:4px 6px;min-width:0}
+.cell span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.cell b{font-size:24px;font-weight:900;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}
+.prog{height:6px;border-radius:99px;background:#0a140f;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.fb{min-height:52px;font-weight:700;font-size:15px;display:grid;align-content:center;gap:2px}
+.fb.ok{color:#8ee9ac}.fb.no{color:#ff9f97}
+.fb small{font-weight:600;color:var(--soft);font-size:13px}
+.bar{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(to bottom,transparent,var(--grass) 35%)}
+/* flip card: same look as the printed cards */
+.qcard{width:100%;perspective:1200px}
+.qcard .inner{display:grid;transition:transform .6s;transform-style:preserve-3d}
+.qcard.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--chalk);color:var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.back{transform:rotateY(180deg);border:4px solid var(--acc,var(--gold))}
+.front{border-top:10px solid var(--acc,transparent)}
+.qcard h2{margin:0;font-size:22px;line-height:1.15;font-weight:800}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:5px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.3}
+.steps li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:12px;font-weight:800}
+.tag{display:inline-block;align-self:flex-start;background:var(--acc,var(--ink));color:var(--acct,var(--chalk));font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px}
+.back .tag{background:var(--acc,var(--gold));color:var(--acct,var(--ink))}
+svg.pitch{width:100%;height:auto;border-radius:10px;display:block}
+.sit{margin:0;font-size:15px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opts li{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;font-size:15px;font-weight:600;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}
+.opts li:hover{background:#f1efe4}
+.opts b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--chalk);display:grid;place-items:center;font-size:14px}
+.opts.done li{cursor:default}
+.opts.done li:hover{background:#fff}
+.opts li.right{background:var(--goodbg);border-color:var(--good)}
+.opts li.right b{background:var(--good)}
+.opts li.wrong{background:var(--badbg);border-color:var(--bad)}
+.opts li.wrong b{background:var(--bad)}
+.opts li.dim{opacity:.55}
+.hint{margin:0;text-align:center;color:var(--mute);font-size:13px;font-weight:600}
+.ans{margin:0;font-size:20px;font-weight:800}
+.ans span{color:var(--good)}
+.why{margin:0;font-size:15px}
+.nots{margin:0;padding:0;list-style:none;font-size:14px;color:var(--mute);display:grid;gap:3px}
+.tip{background:#fff3b8;border-radius:10px;padding:8px 10px;font-size:14px;margin:0}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.agew{display:flex;gap:4px;align-items:center}
+.age{font-weight:800;font-size:12px;border:2px solid var(--acc);border-radius:99px;padding:1px 9px;color:var(--ink);white-space:nowrap}
+.u12{background:#f5c518;border-color:#14231b}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid #d7ddd9;font-size:11px;color:#6b7a71;line-height:1.25;text-align:right}
+.foot svg{height:28px;width:auto;flex:none}
+/* results */
+.res{display:grid;gap:22px;max-width:560px;margin:0 auto}
+.stars{display:flex;gap:8px}
+.stars svg{width:46px;height:46px}
+.big{display:flex;align-items:baseline;gap:6px;font-weight:900;font-size:clamp(64px,22vw,104px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big span{font-size:.4em;color:var(--soft);letter-spacing:0}
+.verdict{margin:0;font-size:22px;font-weight:800}
+.newbest{display:inline-block;background:var(--gold);color:var(--ink);font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.stats div{background:#0a140f;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;min-width:0}
+.stats dt{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.stats dd{margin:2px 0 0;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:10px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;font-size:14px;font-weight:700}
+.row .track{grid-column:1/-1;height:10px;border-radius:99px;background:#0a140f;overflow:hidden;order:3}
+.row .track i{display:block;height:100%;border-radius:99px;background:var(--sc)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.miss{display:grid;gap:8px;margin-top:10px}
+.miss button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--turf);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.miss button:hover{border-color:var(--gold)}
+.miss button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.miss em{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap}
+.acts{display:grid;gap:10px}
+.overlay{position:fixed;inset:0;z-index:20;overflow:auto;background:rgba(8,16,11,.94);padding-block:max(16px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.overlay .in{max-width:420px;margin:0 auto;display:grid;gap:12px}
+.overlay .back{transform:none}
+.overlay .qcard{perspective:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a140f;border:1px solid var(--line);border-radius:14px;padding:5px;max-width:420px}
+.tabs button{border:0;background:transparent;color:var(--soft);font-weight:800;font-size:15px;padding:10px;border-radius:10px}
+.tabs button[aria-selected="true"]{background:var(--chalk);color:var(--ink)}
+.gh{margin:0;font-weight:800;font-size:14px}
+.drow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--turf);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:700;font-size:15px;min-width:0}
+.drow:hover{border-color:var(--gold)}
+.drow:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.drow .dn{display:flex;gap:10px;align-items:center;min-width:0}
+.drow i{width:10px;height:10px;border-radius:50%;background:var(--sc);flex:none}
+.drow em{font-style:normal;font-size:12px;color:var(--soft);text-align:right}
+.tool{display:grid;gap:12px;background:#0a140f;border:1px solid var(--line);border-radius:16px;padding:14px}
+.tool .read{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.tool .num{font-size:76px;font-weight:900;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
+.tool .meta{display:grid;gap:2px;text-align:right;font-size:13px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.tool .meta b{color:var(--gold);font-size:18px}
+.tool .msg{min-height:22px;font-weight:700;font-size:15px;color:#8ee9ac}
+.plus{min-height:92px;font-size:28px}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.go.small{min-height:56px;font-size:16px}
+.hist{display:flex;gap:6px;flex-wrap:wrap}
+.hist span{background:var(--turf);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchips .chip{padding:8px 12px}
+.pchips .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.pchips .chip[aria-pressed="true"] i{background:var(--ink)}
+@media (prefers-reduced-motion:reduce){.qcard .inner,.prog i{transition:none}}
+
+@font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../assets/fonts/archivo-latin-1.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../assets/fonts/archivo-latin-ext-0.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+body{padding:0;overflow-x:clip}
+#app{padding:28px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1 em{font-style:normal;color:var(--gold)}
+.top,footer{--turf-2:#16301f}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.top .logo{display:flex;align-items:center;gap:10px;color:var(--chalk);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.01em}
+.top .logo svg{width:36px;height:36px;flex:none}
+.top .logo sup{font-size:10px;font-weight:700;opacity:.7}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--soft);text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:99px}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--chalk);background:var(--turf-2)}
+.top a:focus-visible,footer a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.more{background:var(--turf);border:2px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:14px 16px;font-size:15px;color:#cfe0d5}
+.more b{color:var(--chalk)}
+footer{border-top:1px solid var(--line);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));color:var(--soft);font-size:14px;line-height:1.6}
+footer .wrap{display:grid;gap:10px}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer nav a{color:var(--chalk);font-weight:700;text-decoration:none}
+footer nav a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14.2" fill="#1d4a35" stroke="#f5c518" stroke-width="1.6"/><path d="M4.5 10.5h6M3.2 15h6.6M5.2 19.5h6" stroke="#f5c518" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 3.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#f5c518"/><g transform="translate(19.5,16)"><circle r="7.6" fill="#fff" stroke="#14231b" stroke-width="1"/><polygon points="0,-2.6 2.5,-0.8 1.6,2.1 -1.6,2.1 -2.5,-0.8" fill="#14231b"/><path d="M0 -2.6V-5.4M2.5 -0.8L5.2 -1.7M1.6 2.1L3.3 4.5M-1.6 2.1L-3.3 4.5M-2.5 -0.8L-5.2 -1.7" stroke="#14231b" stroke-width="1" fill="none"/></g></svg><span>Match Moments<sup>™</sup></span></a>
+  <nav class="nav" aria-label="Main"><a href="../">Home</a><a href="./" aria-current="page">Free quiz</a></nav>
+</div></header>
+<main><div id="app"></div></main>
+<footer><div class="wrap">
+  <nav aria-label="Footer"><a href="../">Home</a><a href="../privacy/">Privacy policy</a></nav>
+  <div>Your scores are saved only in this browser. © 2026 Match Moments™. All rights reserved. Match Moments is an independent coaching resource and is not affiliated with any club, league or governing body.</div>
+</div></footer>
+<script>
+const PF=(()=>{
+const LOGO=`<svg class="logo" viewBox="0 0 104 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Match Moments"><circle cx="15" cy="15" r="14.2" fill="#1d4a35" stroke="#f5c518" stroke-width="1.6"/><path d="M4.5 10.5h6M3.2 15h6.6M5.2 19.5h6" stroke="#f5c518" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 3.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#f5c518"/><g transform="translate(19.5,16)"><circle r="7.6" fill="#fff" stroke="#14231b" stroke-width="1"/><polygon points="0,-2.6 2.5,-0.8 1.6,2.1 -1.6,2.1 -2.5,-0.8" fill="#14231b"/><path d="M0 -2.6V-5.4M2.5 -0.8L5.2 -1.7M1.6 2.1L3.3 4.5M-1.6 2.1L-3.3 4.5M-2.5 -0.8L-5.2 -1.7" stroke="#14231b" stroke-width="1" fill="none"/></g><text x="36" y="14" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="13" fill="#14231b" textLength="56" lengthAdjust="spacingAndGlyphs">MATCH</text><text x="36" y="26" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="10" fill="#1d4a35" textLength="56" lengthAdjust="spacingAndGlyphs">MOMENTS</text><rect x="36" y="28" width="56" height="1.4" rx=".7" fill="#f5c518"/><text x="95" y="8.5" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="4.6" fill="#14231b">TM</text></svg>`;
+const FOOT=`<div class="foot">${LOGO}<span>© 2026 Match Moments™<br>All rights reserved</span></div>`;
+const COL={a:"#2f6fde",me:"#2f6fde",d:"#d9453b"};
+function cone(x,y){return `<polygon points="${x},${y-5.5} ${x-4.6},${y+3.5} ${x+4.6},${y+3.5}" fill="#f08a1c" stroke="#fff" stroke-width=".9"/>`}
+let _K=1;const _r=t=>(t==="me"?9:8)*_K;
+function _bp(c,i){const t=c.p[i][0],r=_r(t),fw=t==="d"?1:-1;return [c.p[i][1]+4,c.p[i][2]+fw*(r+7)]}
+function _push(pt,ox,oy,m,cl){const dx=pt[0]-ox,dy=pt[1]-oy,d=Math.hypot(dx,dy);if(d>=m)return 0;const ux=dx/(d||1),uy=dy/(d||1);pt[0]=Math.max(cl[0],Math.min(cl[2],pt[0]+ux*(m-d)));pt[1]=Math.max(cl[1],Math.min(cl[3],pt[1]+uy*(m-d)));return 1}
+function _pillPos(c,x,y,t,solved,circ){
+ const A=c.arrows,r=_r(t)+2;let bq=null,bs=1e9;
+ for(let ang=0;ang<360;ang+=15){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),dd=r+2+14*Math.abs(ux)+5.75*Math.abs(uy),cx=x+ux*dd,cy=y+uy*dd,lx=cx-14,ly=cy-5.75;
+  let sc=(solved?.3*Math.abs(uy):.3*Math.abs(ux))+(uy>0?.1:0);
+  if(lx<3||lx+28>197||ly<3||ly+11.5>237)sc+=100;
+  circ.forEach(([ox,oy,or])=>{if(Math.abs(ox-x)<.1&&Math.abs(oy-y)<.1)return;const qx=Math.max(lx,Math.min(lx+28,ox)),qy=Math.max(ly,Math.min(ly+11.5,oy)),d=Math.hypot(ox-qx,oy-qy);if(d<or)sc+=(or-d)*4});
+  if(solved)A.forEach(([,x1,y1,x2,y2])=>{for(let u=0;u<=1.001;u+=.1){const qx=x1+(x2-x1)*u,qy=y1+(y2-y1)*u;if(qx>lx-2&&qx<lx+30&&qy>ly-2&&qy<ly+13.5)sc+=1.5}});
+  if(sc<bs){bs=sc;bq=[cx,cy,lx,ly]}}
+ return bq}
+function declutter(c){
+ if(c._dc)return;c._dc=1;c.p=c.p||[];c.arrows=c.arrows||[];
+ const P=c.p,N=P.length,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ const o=P.map(p=>[p[1],p[2]]),Wt=i=>P[i][0]==="me"?.35:1;
+ if(!c.bands){
+  for(let it=0;it<90;it++){let mv=0;
+   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const dx=P[j][1]-P[i][1],dy=P[j][2]-P[i][2],d=Math.hypot(dx,dy),m=6+(((P[i][0]==="me"||P[j][0]==="me")?25:22)-6)*_K;
+    if(d<m){let ux=dx/(d||1),uy=dy/(d||1);if(d<.01){ux=Math.cos(i*2.1+j);uy=Math.sin(i*2.1+j)}
+     const g=m-d,wi=Wt(i),wj=Wt(j),s=wi+wj;P[i][1]-=ux*g*wi/s;P[i][2]-=uy*g*wi/s;P[j][1]+=ux*g*wj/s;P[j][2]+=uy*g*wj/s;mv=1}}
+   for(let i=0;i<N;i++)if(hb(i)){const b=_bp(c,i);for(let j=0;j<N;j++)if(j!==i){const q=[P[j][1],P[j][2]];if(_push(q,b[0],b[1],17.5,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}}
+   (c.cones||[]).forEach(([cx,cy])=>{for(let j=0;j<N;j++){const q=[P[j][1],P[j][2]];if(_push(q,cx,cy,_r(P[j][0])+10,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}});
+   P.forEach(p=>{p[1]=Math.max(12,Math.min(188,p[1]));p[2]=Math.max(12,Math.min(228,p[2]))});
+   if(!mv)break}
+ }
+ const dl=P.map((p,i)=>[p[1]-o[i][0],p[2]-o[i][1]]),no=(x,y,r)=>{let b=-1,d=r;o.forEach(([ox,oy],j)=>{const e=Math.hypot(ox-x,oy-y);if(e<d){d=e;b=j}});return b};
+ A.forEach(a=>{const [k,x1,y1,x2,y2]=a,s=no(x1,y1,18);
+  if(s>=0){a[1]+=dl[s][0];a[2]+=dl[s][1];if(k==="run"){a[3]+=dl[s][0];a[4]+=dl[s][1]}}
+  if(k==="pass"||k==="opt"){const e=no(x2,y2,16);if(e>=0&&e!==s){a[3]+=dl[e][0];a[4]+=dl[e][1]}}});
+ const runs=A.filter(a=>a[0]==="run"),bnds=[12,12,188,228],used=[];
+ const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
+ const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
+ runs.forEach(a=>{
+  const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
+  const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
+  for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
+   const th=th0+dth*Math.PI/180,gx=x1+Math.cos(th)*Math.max(24,L),gy=y1+Math.sin(th)*Math.max(24,L);
+   let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
+   if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
+   P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
+    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+   hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
+   (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
+   used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
+   if(sc<bs){bs=sc;best=[gx,gy]}}
+  a[3]=best[0];a[4]=best[1];used.push(best)});
+ const mi=P.findIndex(p=>p[0]==="me");
+ if(mi>=0){const circ0=[];P.forEach(([t,x,y],i)=>{circ0.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ0.push([b[0],b[1],8])}});runs.forEach(r=>circ0.push([r[3],r[4],9]));c._pillS=_pillPos(c,P[mi][1],P[mi][2],"me",true,circ0)}
+ const placed=[];
+ A.forEach(a=>{if(a[0]==="opt"){a.bd=null;return}
+  const [,x1,y1,x2,y2]=a,L=Math.hypot(x2-x1,y2-y1)||1,px=-(y2-y1)/L,py=(x2-x1)/L;let best=[(x1+x2)/2,(y1+y2)/2],bs=1e9;
+  const ob=[];P.forEach(p=>ob.push([p[1],p[2],_r(p[0])+1]));
+  P.forEach((p,i)=>{if(hb(i)){const b=_bp(c,i);ob.push([b[0],b[1],7])}});
+  runs.forEach(r=>ob.push([r[3],r[4],9]));(c.cones||[]).forEach(([cx,cy])=>ob.push([cx,cy,6]));placed.forEach(q=>ob.push([q[0],q[1],7]));
+  for(const t of [.5,.42,.58,.34,.66,.26,.74,.18,.82])for(const off of [0,8,-8,14,-14,20,-20,26,-26]){
+   const bx=x1+(x2-x1)*t+px*off,by=y1+(y2-y1)*t+py*off;let sc=Math.abs(off)*.06+Math.abs(t-.5)*3;
+   ob.forEach(([ox,oy,r])=>{const d=Math.hypot(bx-ox,by-oy);if(d<r+7.5)sc+=(r+7.5-d)*2.5});
+   if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3],qx=Math.max(lx,Math.min(lx+28,bx)),qy=Math.max(ly,Math.min(ly+11.5,by)),d=Math.hypot(bx-qx,by-qy);if(d<8.5)sc+=(8.5-d)*3}
+   if(bx<8||bx>192||by<8||by>232)sc+=50;
+   if(sc<bs){bs=sc;best=[bx,by]}}
+  a.bd=best;placed.push(best)});
+}
+function tightVB(c){
+ if(c.wide){const bot=c.g==="bottom";let lo=1e9,hi=-1e9;const ex=(a,b)=>{lo=Math.min(lo,a);hi=Math.max(hi,b)};(c.p||[]).forEach(q=>ex(q[2]-26-(_K-1)*20,q[2]+40+(_K-1)*20));(c.arrows||[]).forEach(a=>ex(Math.min(a[2]-12,a[4]-16),Math.max(a[2]+10,a[4]+12+(_K-1)*14)));(c.bands||[]).forEach(b=>ex(b[0]-10,b[1]+12));(c.hlines||[]).forEach(h=>ex(h[0]-30,h[0]+30));if(c.area)ex(c.area[1]-10,c.area[1]+c.area[3]+10);(c.cones||[]).forEach(q=>ex(q[1]-14,q[1]+14));(c.dots||[]).forEach(q=>ex(q[1]-10,q[1]+10));if(c.ballXY)ex(c.ballXY[1]-14,c.ballXY[1]+14);if(c.flight)ex(c.flight[1]-12,c.flight[1]+12);let y0,y1;if(c.nogoal||c.area){y0=lo;y1=hi}else if(bot){y0=Math.min(0,lo)>-1?Math.max(0,lo-14):lo;y1=Math.max(240,hi)}else{y0=Math.min(0,lo);y1=hi}y0=Math.max(-30,y0);const h=Math.max(150,y1-y0);if(c.nogoal||c.area){y0=(y0+y1)/2-h/2}else if(bot){y0=y1-h}const w=h*1.5;c._vb=[100-w/2,y0,w,h];return c._vb.map(v=>v.toFixed(1)).join(" ")}
+ if(c.bands||c.hlines)return "0 0 200 240";
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ const add=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};
+ (c.p||[]).forEach(([t,x,y])=>{add(x,y,12);if(t==="me"){x0=Math.min(x0,x-52);x1=Math.max(x1,x+52);y0=Math.min(y0,y-32);y1=Math.max(y1,y+30)}});
+ (c.arrows||[]).forEach(([k,a,b,e,f])=>{add(a,b,4);add(e,f,10)});
+ (c.cones||[]).forEach(([x,y])=>add(x,y,8));(c.dots||[]).forEach(([x,y])=>add(x,y,6));
+ if(c.area){add(c.area[0],c.area[1],2);add(c.area[0]+c.area[2],c.area[1]+c.area[3],2)}
+ if(!c.nogoal){if(c.g!=="bottom"){if(y0<95)y0=Math.min(y0,0)}else if(y1>145)y1=Math.max(y1,238)}
+ if(x0>1e8)return "0 0 200 240";
+ let w=x1-x0+20,h=y1-y0+20;w=Math.max(w,130);
+ if(w/h>5/6)h=w*6/5;else w=h*5/6;
+ if(w>=200||h>=240)return "0 0 200 240";
+ let x=(x0+x1)/2-w/2,y=(y0+y1)/2-h/2;x=Math.max(0,Math.min(200-w,x));y=Math.max(0,Math.min(240-h,y));
+ return [x,y,w,h].map(v=>v.toFixed(1)).join(" ")}
+function keepySVG(solved,id){
+ const lab=(x,y,t,side)=>{const w=t.length*5.6+12,rx=side==="r"?x:x-w;return `<line x1="${side==="r"?x-9:x+9}" y1="${y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="1.6"/><rect x="${rx}" y="${y-8}" width="${w}" height="16" rx="8" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${rx+w/2}" y="${y+3.6}" font-size="9.5" font-weight="800" fill="#14231b" text-anchor="middle">${t}</text>`};
+ let s=`<svg class="pitch" viewBox="0 0 200 240" role="img" aria-label="Diagram: a player juggling a ball, showing the body parts to use"><defs><g id="${id}kb"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="7" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-3.3 3.2,-1.1 2,2.7 -2,2.7 -3.2,-1.1" fill="#14231b"/><path d="M0 -3.3V-6.8M3.2 -1.1L6.6 -2.3M2 2.7L4.1 5.6M-2 2.7L-4.1 5.6M-3.2 -1.1L-6.6 -2.3" stroke="#14231b" stroke-width="1.3" fill="none"/></g></defs><rect width="200" height="240" fill="#2d7a4f"/>`;
+ for(let i=0;i<6;i++)s+=`<rect y="${i*40}" width="200" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="3" y="3" width="194" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ s+=`<ellipse cx="100" cy="208" rx="38" ry="5" fill="#000" opacity=".18"/>`;
+ s+=`<path d="M83 158 L97 158 L96 194 L84 194 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M104 158 L118 158 L114 193 L102 193 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M83.6 171 H96.6 M83.4 174.5 H96.4 M103.2 171 H116 M102.8 174.5 H115.6" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<ellipse cx="89" cy="199" rx="8.5" ry="5.5" transform="rotate(25 89 199)" fill="#14231b" stroke="#fff" stroke-width="1.4"/><ellipse cx="106" cy="196.5" rx="8.5" ry="5.5" transform="rotate(30 106 196.5)" fill="#14231b" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<path d="M84.6 134 H115.4 L118.4 159.5 H102.6 L100.6 147 L98.4 159.5 H82 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+ s+=`<rect x="84" y="86" width="31.5" height="52" rx="10" fill="#2f6fde" stroke="#fff" stroke-width="2.4"/>`;
+ s+=`<path d="M74 108 L51 128" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M74 108 L51 128" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round"/>`;
+ s+=`<path d="M84 90 L70 100 L77 112 L84 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M115.4 90 L127 100 L121 111 L115.4 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
+ s+=`<path d="M124 106 L131 116 L108 124" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 106 L131 116 L108 124" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<circle cx="100" cy="71" r="11.4" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/><text x="106" y="102.5" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">10</text>`;
+ s+=`<use href="#${id}kb" x="100" y="26"/>`;
+ if(solved){s+=lab(131,68,"Head","r")+lab(131,88,"Chest","r")+lab(131,198,"Foot","r")+lab(69,84,"Shoulder","l")+lab(69,158,"Thigh","l")}
+ return s+`</svg>`}
+function pitch(c,solved,id){
+ if(c.svg==="keepy")return keepySVG(solved,id);
+ if(c.wide===undefined)c.wide=!(c.svg||c.art||c.nowide);
+ if(c.wide&&!c._sh){c._sh=1;const bot=c.g==="bottom";let lo=1e9,hi=-1e9;c.p.forEach(q=>{lo=Math.min(lo,q[2]);hi=Math.max(hi,q[2])});(c.arrows||[]).forEach(a=>{lo=Math.min(lo,a[2],a[4]);hi=Math.max(hi,a[2],a[4])});const dy=bot?Math.max(0,170-hi):-Math.max(0,lo-62);if(dy){c.p=c.p.map(q=>{const r=q.slice();r[2]+=dy;return r});c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();r[2]+=dy;r[4]+=dy;return r});if(c.ballXY)c.ballXY[1]+=dy;if(c.flight)c.flight[1]+=dy}}
+ {const n=(c.p||[]).length;_K=(c.wide&&!c.noscale)?(n<=1?1.75:n==2?1.6:n==3?1.45:n==4?1.3:n<=6?1.15:1):1}declutter(c);
+ const top=c.g==="top",by=top?4:200,gy=top?0:234,P=c.p,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ let s=`<svg class="pitch" viewBox="${tightVB(c)}" role="img" aria-label="Diagram: ${c.n}"><defs>`;
+ for(const k of ["pass","run","shot","opt"])s+=`<marker id="${id}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${k==="shot"?"#f5c518":"#fff"}"/></marker>`;
+ s+=`<g id="${id}ball"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="6" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-2.8 2.7,-0.9 1.7,2.3 -1.7,2.3 -2.7,-0.9" fill="#14231b"/><path d="M0 -2.8V-5.8M2.7 -0.9L5.6 -1.9M1.7 2.3L3.5 4.8M-1.7 2.3L-3.5 4.8M-2.7 -0.9L-5.6 -1.9" stroke="#14231b" stroke-width="1.2" fill="none"/></g>`;
+ s+=`</defs><rect x="${c.wide?-100:0}" y="${c.wide?-100:0}" width="${c.wide?400:200}" height="${c.wide?500:240}" fill="#2d7a4f"/>`;
+ for(let i=c.wide?-3:0;i<(c.wide?9:6);i++)s+=`<rect x="${c.wide?-100:0}" y="${i*40}" width="${c.wide?400:200}" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="${c.wide?c._vb[0]+3:3}" y="3" width="${c.wide?c._vb[2]-6:194}" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ if(!c.nogoal){s+=`<rect x="60" y="${by}" width="80" height="36" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/><rect x="84" y="${gy}" width="32" height="6" fill="#fff"/>`}
+ if(c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]}" width="${c.area[2]}" height="${c.area[3]}" rx="3" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+ if(c.wall&&c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]-1}" width="${c.area[2]}" height="8" rx="2" fill="#e3d3ac" stroke="#14231b" stroke-width=".8"/><text x="${c.area[0]+c.area[2]/2}" y="${c.area[1]+5.2}" font-size="6.4" font-weight="800" text-anchor="middle" fill="#14231b" font-family="Carlito,Arial,sans-serif">WALL</text>`;
+ (c.cones||[]).forEach(([cx,cy])=>{s+=cone(cx,cy)});
+ const free=(x,y,w)=>!P.some(([,px,py])=>px>x-9&&px<x+w+9&&py>y-17&&py<y+9);
+ if(c.hlines)c.hlines.forEach(([hy,ht])=>{s+=`<line x1="6" y1="${hy}" x2="194" y2="${hy}" stroke="#f5c518" stroke-width="1.6" stroke-dasharray="6 4"/>`});
+ if(solved&&c.dots)c.dots.forEach(([dx,dy])=>{s+=`<circle cx="${dx}" cy="${dy}" r="3" fill="#fff" stroke="#14231b" stroke-width=".9"/>`});
+ if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>{s+=`<rect x="6" y="${y1}" width="188" height="${y2-y1}" rx="6" fill="#f5c518" fill-opacity=".18" stroke="#f5c518" stroke-width="1.5" stroke-dasharray="4 3"/>`});
+ const inv=new Set(),near=(x,y,r)=>{let b=-1,d=r;P.forEach(([,px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
+ const ghosts=[];
+ if(solved)A.forEach(a=>{const [k,x1,y1,x2,y2]=a,q=near(x1,y1,18);
+  if(q>=0&&P[q][0]!=="d")inv.add(q);
+  if(k==="pass"){const b=near(x2,y2,16);if(b>=0&&P[b][0]!=="d")inv.add(b)}
+  const col=k==="shot"?"#f5c518":"#fff";
+  if(k!=="opt")s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f5c518" stroke-opacity=".4" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${k==="shot"?3.2:k==="opt"?1.6:2.4}" stroke-opacity="${k==="opt"?.85:1}" ${k==="run"?'stroke-dasharray="5 4"':k==="opt"?'stroke-dasharray="1.5 3" stroke-linecap="round"':''} marker-end="url(#${id}${k})"/>`;
+  if(k==="run"){const m=near(x1,y1,18);ghosts.push([x2,y2]);s+=`<circle cx="${x2}" cy="${y2}" r="${8*_K}" fill="${m>=0?COL[P[m][0]]:"#2f6fde"}" fill-opacity=".35" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/>`}});
+ const circ=[];
+ P.forEach(([t,x,y],i)=>{circ.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ.push([b[0],b[1],8])}});
+ ghosts.forEach(g=>circ.push([g[0],g[1],9]));
+ if(solved)A.forEach(a=>{if(a.bd)circ.push([a.bd[0],a.bd[1],8])});
+ let ylab="";
+ P.forEach(([t,x,y],i)=>{
+  if(inv.has(i))s+=`<circle cx="${x}" cy="${y}" r="${_r(t)+(t==="me"?6.5:5)}" fill="#f5c518" fill-opacity=".3" stroke="#f5c518" stroke-width="2.5"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="${_r(t)}" opacity="${solved&&!inv.has(i)&&!c.bands?.55:1}" fill="${COL[t]}" stroke="#fff" stroke-width="${t==="me"?3:1.5}"/>`;
+  if(t==="me"){
+   const r=_r(t)+2;let bq=solved&&c._pillS?c._pillS:_pillPos(c,x,y,t,solved,circ);
+   const [cx,cy,lx,ly]=bq,vx=x-cx,vy=y-cy,D=Math.hypot(vx,vy)||1,ux=vx/D,uy=vy/D,tb=1/Math.max(Math.abs(ux)/14,Math.abs(uy)/5.75),bx=cx+ux*tb,byy=cy+uy*tb,tx=x-ux*(r-1),ty=y-uy*(r-1);
+   ylab+=`<polygon points="${(bx-uy*3.5).toFixed(1)},${(byy+ux*3.5).toFixed(1)} ${(bx+uy*3.5).toFixed(1)},${(byy-ux*3.5).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}" fill="#f5c518" stroke="#14231b" stroke-width="1"/><rect class="pill" x="${lx}" y="${ly}" width="28" height="11.5" rx="5.75" fill="#f5c518" stroke="#14231b" stroke-width="1.3"/><text x="${cx}" y="${ly+8.6}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">YOU</text>`}
+  if(hb(i)){const b=_bp(c,i);s+=`<use href="#${id}ball" x="${b[0]}" y="${b[1]}"/>`}
+ });
+ s+=ylab;let bn=0;
+ if(solved)A.forEach(a=>{if(a[0]==="opt"||!a.bd)return;bn++;const [mx,my]=a.bd;s+=`<circle class="bdg" cx="${mx}" cy="${my}" r="6.5" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${mx}" y="${my+3.3}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">${bn}</text>`});
+  {const LB=[];(c.hlines||[]).forEach(([hy,ht])=>LB.push([ht,"#f5c518",8.5,[hy-12,hy+1,hy+13,hy-24,hy+25,hy+37,hy-36]]));if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>LB.push([t,"#fff",9,[y1-8],y2+9]));
+  const segs=[];A.forEach(a=>{if(a[0]==="opt"&&!solved)return;for(let u=0;u<=1.001;u+=.04)segs.push([a[1]+(a[3]-a[1])*u,a[2]+(a[4]-a[2])*u])});if(!c.nogoal)for(let u=60;u<=140;u+=3){segs.push([u,by],[u,by+36])}if(!c.nogoal)for(let u=by;u<=by+36;u+=3){segs.push([60,u],[140,u])}const used=[];let lab="";
+  const VB=tightVB(c).split(" ").map(Number);LB.forEach(([t,col,fs0,YS0,ymax])=>{let best=null,bs=1e9,fsB=fs0;
+   for(const fs of (ymax?[fs0,8,7.2,6.6,6]:[fs0])){if(bs<40)break;const w=t.length*fs*.62+8,h=fs+4;const YS=ymax?(()=>{const r=[];for(let y=YS0[0];y+h<=ymax-1;y+=2)r.push(y);return r})():YS0;
+   YS.forEach((y0,yi)=>{if(y0<VB[1]+2||y0+h>VB[1]+VB[3]-2||(ymax&&y0+h>ymax-1))return;for(let x=Math.max(VB[0]+4,ymax?10:0);x<=Math.min(VB[0]+VB[2]-4,ymax?190:999)-w;x+=2){const sc=Math.abs(x-VB[0])*.01+(ymax?Math.abs(y0-(YS0[0]+10))*.05:yi*.5);let s2=sc;
+    const near=(ox,oy,r)=>{const qx=Math.max(x,Math.min(x+w,ox)),qy=Math.max(y0,Math.min(y0+h,oy));return Math.hypot(ox-qx,oy-qy)<r};
+    circ.forEach(([ox,oy,r])=>{if(near(ox,oy,r+5))s2+=40});
+    segs.forEach(([ox,oy])=>{if(ox>x-2&&ox<x+w+2&&oy>y0-2&&oy<y0+h+2)s2+=6});
+    if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3];if(x<lx+30&&x+w>lx-2&&y0<ly+13.5&&y0+h>ly-2)s2+=40}
+    used.forEach(([ux,uy,uw,uh])=>{if(x<ux+uw+2&&x+w>ux-2&&y0<uy+uh+2&&y0+h>uy-2)s2+=60});
+    if(s2<bs){bs=s2;best=[x,y0,w,h];fsB=fs}}})}
+   if(!best)return;used.push(best);const [x,y0,w,h]=best,fs=fsB;lab+=`<rect x="${x}" y="${y0}" width="${w}" height="${h}" rx="3" fill="#14231b" fill-opacity=".72"/><text x="${x+4}" y="${y0+h-4}" font-size="${fs}" font-weight="800" fill="${col}">${t}</text>`});
+  s+=lab}
+ return s+`</svg>`;
+}
+
+const SECS={S:["Striking the ball","#f08a1c","#14231b"],F:["First touch","#14a38b","#14231b"],D:["Running with the ball","#8fb520","#14231b"],A:["1v1 Attacking","#d6489a","#fff"],E:["1v1 Defending","#7b4fd1","#fff"],T:["Formations 7v7","#3c9be0","#14231b"],W:["Spatial awareness","#e0a800","#14231b"]};
+const SC={},NAMES={};for(const k in SECS){SC[k]=[SECS[k][1],SECS[k][2]];NAMES[k]=SECS[k][0]}
+const BALLG=id=>`<g id="${id}ball"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="6" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-2.8 2.7,-0.9 1.7,2.3 -1.7,2.3 -2.7,-0.9" fill="#14231b"/><path d="M0 -2.8V-5.8M2.7 -0.9L5.6 -1.9M1.7 2.3L3.5 4.8M-1.7 2.3L-3.5 4.8M-2.7 -0.9L-5.6 -1.9" stroke="#14231b" stroke-width="1.2" fill="none"/></g>`;
+const BOOT="M84 44 C94 36 118 36 126 46 C138 60 142 96 138 124 C136 150 130 170 128 190 C127 208 124 224 112 228 C100 232 90 230 84 224 C78 210 74 190 72 170 C66 140 62 100 66 76 C68 60 74 50 84 44Z";
+const bootInner=(sw,fill,detail=true)=>{
+ let s="";
+ if(detail)for(const [x,y] of [[64,84],[62,124],[70,194],[140,86],[141,130],[130,196]])s+=`<circle cx="${x}" cy="${y}" r="5" fill="#0f1a14"/>`;
+ s+=`<path d="${BOOT}" fill="#cfd4cc" stroke="#cfd4cc" stroke-width="${detail?sw*3.2:sw*1.6}" stroke-linejoin="round"/><path d="${BOOT}" fill="${fill||"#1d2d24"}" stroke="#fff" stroke-width="${sw}"/>`;
+ if(!detail)return s;
+ const ln="#34493d";
+ s+=`<path d="M69 84 Q103 58 137 84 M67 100 Q103 72 139 100 M67 116 Q103 88 139 116" fill="none" stroke="${ln}" stroke-width="${sw*.8}" stroke-linecap="round"/>`;
+ s+=`<path d="M78 120 Q74 170 82 204 M132 120 Q136 170 127 204" fill="none" stroke="${ln}" stroke-width="${sw*.8}" stroke-dasharray="${sw*1.6} ${sw*1.4}" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="106" cy="120" rx="18" ry="37" fill="#223329" stroke="#3f5a4b" stroke-width="${sw*.8}"/>`;
+ s+=`<path d="M96 138 Q106 128 116 138 Q125 160 117 172 Q106 178 95 172 Q87 160 96 138Z" fill="#2f4338" stroke="#9aa89f" stroke-width="${sw*.9}" stroke-linejoin="round"/>`;
+ s+=`<line x1="93" y1="87" x2="119" y2="87" stroke="#fff" stroke-width="${sw*.8}" stroke-linecap="round"/>`;
+ for(let y=96;y<=132;y+=12)s+=`<line x1="94" y1="${y}" x2="118" y2="${y+9}" stroke="#fff" stroke-width="${sw*.8}" stroke-linecap="round"/><line x1="118" y1="${y}" x2="94" y2="${y+9}" stroke="#fff" stroke-width="${sw*.8}" stroke-linecap="round"/>`;
+ return s+`<ellipse cx="106" cy="200" rx="19" ry="27" fill="#0b120e" stroke="#a9b3ac" stroke-width="${sw*1.3}"/>`};
+const shoe=(x,y,k,rot,fill)=>`<g transform="translate(${x},${y}) rotate(${rot}) scale(${k}) translate(-101,-134)">${bootInner(2.2/k,fill,k>=.3)}</g>`;
+const GRASS=[0,1,2,3,4,5].map(i=>`<rect y="${i*40}" width="200" height="20" fill="#000" opacity=".06"/>`).join("");
+const head=(id,n)=>`<svg class="pitch" viewBox="8 10 184 221" role="img" aria-label="${n}"><defs>${BALLG(id)}</defs><rect width="200" height="240" fill="#2d7a4f"/>${GRASS}`;
+const lab=(x,y,t,sz,col,anc)=>`<text x="${x}" y="${y}" font-size="${sz||13}" font-weight="800" fill="${col||"#fff"}" text-anchor="${anc||"middle"}">${t}</text>`;
+const pill=(x,y,t,w)=>`<rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="9" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${x}" y="${y+4.5}" font-size="11" font-weight="800" fill="#14231b" text-anchor="middle">${t}</text>`;
+const ballAt=(id,x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><use href="#${id}ball"/></g>`;
+const ART={
+foot:(z,solved,id)=>{
+ const Z={toes:[104,62,20,14],laces:[106,120,16,34],inside:[71,128,8,38],heel:[106,222,16,7]};
+ let s=head(id,"Boot with parts labelled")+`<g transform="translate(100 34) scale(.85) translate(-100 -22)">`+bootInner(2.5);
+ for(const k in Z){const [cx,cy,rx,ry]=Z[k],on=solved&&k===z;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${on?"#f5c518":"none"}" fill-opacity=".6" stroke="${on?"#f5c518":"#fff"}" stroke-width="${on?3.5:1.2}"${on?"":' stroke-dasharray="3 2.5"'}/>`}
+ s+=`</g><line x1="60" y1="68" x2="88.1" y2="68" stroke="#fff"/>`+lab(38,73,"Toes",14)+`<line x1="148" y1="117.3" x2="120.4" y2="117.3" stroke="#fff"/>`+lab(168,122.3,"Laces",14)+`<line x1="52" y1="122" x2="68.6" y2="122" stroke="#fff"/>`+lab(34,127,"Inside",14)+`<line x1="140" y1="204" x2="118.7" y2="204" stroke="#fff"/>`+lab(160,203,"Heel",14)+`<g fill="#e8e8e0"><circle cx="88.1" cy="68" r="2.4"/><circle cx="120.4" cy="117.3" r="2.4"/><circle cx="68.6" cy="122" r="2.4"/><circle cx="118.7" cy="204" r="2.4"/></g>`+ballAt(id,168,152,2.2);
+ if(solved)s+=pill(z==="laces"?136:70,24,z==="laces"?"Best for power!":"Best for aiming!",z==="laces"?104:116);
+ return s},
+stand:(_,solved,id)=>{
+ let s=head(id,"Where the standing foot goes")+`<rect x="90" y="14" width="36" height="9" fill="#fff"/>`+lab(108,42,"Target",12)+`<line x1="108" y1="90" x2="108" y2="52" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4"/>`+ballAt(id,108,110,2.6)+shoe(134,168,.42,0)+lab(134,225,"Kicking foot",10);
+ if(solved)s+=`<ellipse cx="66" cy="144" rx="22" ry="44" fill="#f5c518" fill-opacity=".3" stroke="#f5c518" stroke-width="3"/>`+shoe(66,144,.42,0)+pill(66,204,"Plant it here",84);
+ else s+=shoe(66,144,.42,0);
+ return s},
+body:(_,solved,id)=>{
+ let s=head(id,"Receiving a pass")+`<circle cx="26" cy="208" r="11" fill="#2f6fde" stroke="#fff" stroke-width="2"/>`+ballAt(id,48,206,1.8)+`<line x1="62" y1="198" x2="92" y2="180" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><line x1="80" y1="140" x2="128" y2="140" stroke="#2f6fde" stroke-width="10" stroke-linecap="round"/><circle cx="104" cy="118" r="14" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/>`+shoe(92,172,.34,0)+shoe(118,172,.34,0)+`<line x1="104" y1="96" x2="104" y2="56" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4"/>`+lab(104,46,"The pitch",12);
+ if(solved)s+=`<ellipse cx="118" cy="172" rx="16" ry="27" fill="#f5c518" fill-opacity=".35" stroke="#f5c518" stroke-width="3"/>`+pill(150,214,"Back foot",78)+`<path d="M134 134 Q160 118 152 92" fill="none" stroke="#f5c518" stroke-width="3" stroke-linecap="round"/><polygon points="152,84 146,96 158,96" fill="#f5c518"/>`+lab(164,72,"Open up",11,"#f5c518");
+ return s},
+open:(_,solved,id)=>{
+ const bar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2f6fde" stroke-width="9" stroke-linecap="round"/>`;
+ let s=head(id,"Closed body or open body")+`<line x1="100" y1="22" x2="100" y2="206" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
+ if(solved)s+=`<rect x="102" y="28" width="86" height="174" rx="10" fill="#f5c518" fill-opacity=".12" stroke="#f5c518" stroke-width="3"/>`;
+ s+=`<polygon points="54,108 14,80 14,136" fill="#f5c518" fill-opacity=".3"/><polygon points="146,104 112,122 112,82 128,66 184,66 184,100" fill="#f5c518" fill-opacity=".3"/>`;
+ for(const x of [54,146])s+=lab(x,42,"The pitch",11)+`<line x1="${x}" y1="50" x2="${x}" y2="62" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+ s+=bar(54,90,54,126)+`<circle cx="54" cy="108" r="11" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/>`+shoe(54,148,.17,-90)+shoe(54,163,.17,-90)
+  +bar(130,114,162,96)+`<circle cx="146" cy="104" r="11" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/>`+shoe(138,146,.17,-25)+shoe(160,152,.17,-25)
+  +`<line x1="33" y1="108" x2="41" y2="108" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/>`+ballAt(id,24,108,1.2)
+  +`<line x1="126" y1="133" x2="129" y2="135" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/>`+ballAt(id,117,129,1.2)
+  +lab(54,214,"Closed body",12)+lab(146,214,"Open body",12)+lab(54,226,"Ball only",9)+lab(146,226,"Ball + pitch",9);
+ if(solved)s+=`<ellipse cx="160" cy="152" rx="13" ry="22" fill="#f5c518" fill-opacity=".35" stroke="#f5c518" stroke-width="3"/>`+pill(156,190,"Back foot",56);
+ return s},
+cushion:(_,solved,id)=>{
+ const dx=solved?-18:0;
+ const boot=`<g transform="translate(${dx},0)"><ellipse cx="86" cy="205" rx="54" ry="5" fill="#0d1f16" opacity=".4"/><path d="M44 78 C44 112 48 140 52 170 L70 170 C73 140 73 108 70 78 Z" fill="#2f6fde" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 78 C44 112 48 140 52 170 L58 170 C54 138 52 108 52 78 Z" fill="#1d4fb0" opacity=".55"/><path d="M44.4 90 H70.6 M44.8 99 H70.8" stroke="#fff" stroke-width="3.6"/><path d="M42 191 C39 184 38 172 41 164 Q43 154 50 153 Q56 164 66 160 L70 148 Q73 142 78 144 L83 153 Q97 158 113 172 Q128 175 133 183 Q136 190 129 191 Z" fill="#1b1b1d" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M43 187 Q88 183 133 186 L132 190 Q90 191 43 191Z" fill="#050506"/><path d="M41 170 Q57 172 60 190" fill="none" stroke="#fff" stroke-width="2"/><path d="M70 161 Q100 160 116 176" fill="none" stroke="#fff" stroke-width="2"/><path d="M85 160 l5 -9 M93 164 l5 -9 M101 168 l5 -9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M41 191 H134 Q136 197 130 198 H46 Q41 197 41 191 Z" fill="#16281f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><g fill="#14231b" stroke="#fff" stroke-width="1.6"><circle cx="49" cy="201" r="3.2"/><circle cx="62" cy="201" r="3.2"/><circle cx="96" cy="201" r="3.2"/><circle cx="108" cy="201" r="3.2"/><circle cx="121" cy="201" r="3.2"/></g></g>`;
+ let s=head(id,"A soft first touch")+`<rect y="199" width="200" height="41" fill="#1f5a3a"/>`+boot;
+ if(!solved)s+=`<path d="M140 178 Q154 128 160 146" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>`+ballAt(id,166,152,2.2)+pill(100,60,"Bounces away!",108);
+ else s+=ballAt(id,131,181,2.2)+`<path d="M138 128 H110" stroke="#f5c518" stroke-width="3.5" stroke-linecap="round" fill="none"/><polygon points="104,128 116,122 116,134" fill="#f5c518"/>`+pill(100,60,"Soft like a pillow",136);
+ return s},
+three:(_,solved,id)=>{
+ let s=head(id,"The three dribbling secrets");const Y=[56,120,184],T=["Both feet","On your toes","Head up"];
+ Y.forEach(y=>{s+=`<circle cx="48" cy="${y}" r="30" fill="#fff" fill-opacity=".15" stroke="${solved?"#f5c518":"#fff"}" stroke-width="${solved?3.5:1.5}"/>`});
+ const sole=x=>{let d=`<g transform="translate(${x},56)"><path d="M0 -18 C6 -18 7.5 -9 6.5 -3 C5.5 3 6.5 12 4.5 16 C2.5 19.5 -3 19.5 -5 16 C-7 10 -5.5 3 -6.5 -3 C-7.5 -9 -6 -18 0 -18Z" fill="#16281f" stroke="#fff" stroke-width="1.6"/>`;for(const [a,b] of [[-2.5,-12],[2.5,-12],[-3.5,-6],[3.5,-6],[-3,0],[3,0],[-2.5,7],[2.5,7],[-1.5,13],[1.5,13]])d+=`<circle cx="${a}" cy="${b}" r="1.15" fill="#fff"/>`;return d+`<path d="M2 -2 Q-2 3 2 9" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/></g>`};
+ s+=sole(39)+sole(57);
+ s+=`<g transform="translate(48,121) rotate(28) scale(.4) translate(-87,-170)"><path d="M42 192 C39 184 38 172 41 164 Q43 154 50 153 Q56 164 66 160 L70 148 Q73 142 78 144 L83 153 Q97 158 113 172 Q128 175 133 183 Q136 190 129 191 Z" fill="#16281f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M41 170 Q57 172 60 190" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M85 160 l5 -9 M93 164 l5 -9 M101 168 l5 -9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M41 191 H134 Q136 197 130 198 H46 Q41 197 41 191 Z" fill="#16281f" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><g fill="#16281f" stroke="#fff" stroke-width="2.2"><circle cx="49" cy="203" r="4"/><circle cx="62" cy="203" r="4"/><circle cx="96" cy="203" r="4"/><circle cx="108" cy="203" r="4"/><circle cx="121" cy="203" r="4"/></g></g><path d="M68 102 V89 M63.5 93.5 L68 88.5 L72.5 93.5" fill="none" stroke="#f5c518" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<circle cx="48" cy="184" r="18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><circle cx="48" cy="184" r="23.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4"/><path d="M50 180 L61 155 A27 27 0 0 1 73 168 Z" fill="#fff" fill-opacity=".35"/>`;
+ for(const x of [38,58])s+=`<ellipse cx="${x}" cy="186" rx="9" ry="10" fill="#fff" stroke="#14231b" stroke-width="1.6"/><circle cx="${x+2.5}" cy="186" r="5" fill="#2f6fde"/><circle cx="${x+2.8}" cy="186" r="2.3" fill="#14231b"/><circle cx="${x+1.5}" cy="184" r="1" fill="#fff"/>`;
+ Y.forEach((y,i)=>{s+=solved?lab(86,y+5,`${i+1}. ${T[i]}`,14,"#fff","start"):lab(130,y+10,"?",34,"#f5c518")});
+ return s},
+sideon:(_,solved,id)=>{
+ let s=head(id,"Square on or side-on")+`<line x1="100" y1="20" x2="100" y2="206" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/>`;
+ if(solved)s+=`<rect x="104" y="101" width="86" height="111" rx="10" fill="#f5c518" fill-opacity=".14" stroke="#f5c518" stroke-width="3"/>`;
+ s+=`<circle cx="50" cy="50" r="10" fill="#d9453b" stroke="#fff" stroke-width="2"/>`+ballAt(id,66,56,1.6)+`<circle cx="150" cy="50" r="10" fill="#d9453b" stroke="#fff" stroke-width="2"/>`+ballAt(id,166,56,1.6)
+  +`<line x1="50" y1="68" x2="50" y2="106" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4"/><line x1="150" y1="68" x2="150" y2="88" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4"/>`
+  +`<line x1="30" y1="142" x2="70" y2="142" stroke="#2f6fde" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="124" r="12" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/>`+shoe(42,178,.3,0)+shoe(58,178,.3,0)
+  +`<line x1="132" y1="148" x2="164" y2="130" stroke="#2f6fde" stroke-width="10" stroke-linecap="round"/><circle cx="148" cy="124" r="12" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/>`+shoe(140,180,.3,15)+shoe(162,172,.3,15)+lab(50,224,"Square on",13)+lab(148,224,"Side-on",13);
+ if(solved)s+=pill(130,101,"Best!",40);
+ return s}
+};
+const artSvg=(c,solved,id)=>{const [n,a]=c.art.split(":");return ART[n](a,solved,id)+"</svg>"};
+const BANDS=(a,b,c)=>[[172,214,"1 "+a],[118,166,"2 "+b],[64,112,"3 "+c]];
+const GK=["a",100,226];
+const CARDS=[{"s":"S","n":"Power kick","title":"Which part of your foot makes a BIG kick?","art":"foot:laces","sit":"You want to boom the ball at the goal!","opts":["The inside of your foot (your insole)","Your laces (the top of your boot)","The outside of your foot, like a curling shot"],"ci":1,"ans":"C","nots":["The inside of your foot is flat and great for aiming, but it can’t give you the most power.","The outside of your foot is for curling or flicking the ball, not for a big straight kick."],"why":"Hit the middle of the ball with your laces and it zooms!","tip":"Lock your ankle, look at the ball and swing your leg right through.","steps":"Lock your ankle and look at the ball|Hit the middle with your laces|Swing your leg all the way through"},{"s":"F","n":"Into space","title":"Where should your first touch go?","p":[["me",100,150],["d",135,162],["a",60,190]],"ball":"me","arrows":[["run",100,144,100,96]],"sit":"There is lots of space in front of you.","opts":["Straight down to your feet, stopping the ball dead","Into the space in front of you","Sideways to the nearest teammate, to keep it safe"],"ci":1,"ans":"B","nots":["Stopping the ball dead wastes the space and lets defenders close you down.","Sideways is safe, but you give up the chance to use the big space in front of you."],"why":"Touch the ball into open space so you can keep moving.","tip":"Your first touch is your first move. Send it into space.","steps":"Touch the ball into the space ahead"},{"s":"A","n":"Run at them","title":"A defender is in front of you","p":[["me",100,172],["d",100,122]],"ball":"me","arrows":[["run",100,164,100,138]],"sit":"You have the ball. What do you do first?","opts":["Kick the ball past them and chase after it","Run at them with the ball","Dribble slowly sideways and wait for them to move"],"ci":1,"ans":"B","nots":["If you kick it past them, they can reach it first, or it runs out of play.","Waiting lets the defender get set. Running at them makes them make the first move."],"why":"Running at them makes them stop and think. Then you can use your move.","tip":"Be brave. Attack them!","steps":"Run at the defender|Get close, then use your move"},{"s":"E","n":"Side-on","title":"How do you stand?","art":"sideon","sit":"They are running at you with the ball.","opts":["Side-on, with your body turned a little","Square on, flat to them","Crouched low with your feet together, facing them"],"ci":0,"ans":"C","nots":["Standing square makes it easy for them to dodge round you.","Feet together make you wobbly, and you can’t move sideways quickly."],"why":"Side-on lets you run either way fast and helps you push them to one side.","tip":"One foot forward, knees bent, on your toes.","steps":"Turn your body side-on|Knees bent, on your toes|Push them to one side"},{"s":"W","n":"Small pitch","title":"When we lose the ball, make the pitch SMALL!","g":"bottom","p":[["a",30,182],["a",70,186],["a",130,186],["a",170,182],["a",60,150],["a",140,150],["d",100,110],["d",48,100],["d",152,100]],"ball":6,"arrows":[["run",30,178,56,176],["run",170,178,144,176],["run",60,146,82,142],["run",140,146,118,142]],"sit":"The other team has the ball and is passing through the gaps between you.","opts":["Spread out wide so you can mark every player","Squeeze in close together to make the pitch small","Drop back deep and stand in a straight line"],"ci":1,"ans":"A","nots":["Spread wide leaves big gaps in the middle, and they can pass through.","Dropping deep gives away space. Squeeze in close together as a team."],"why":"When the other team has the ball, make the pitch small. Stand close to your teammates so there are no gaps to run or pass through.","tip":"No ball? Small pitch. Squeeze in!","steps":"Move in towards your teammates|Stay close with no big gaps|Block the middle"}];
+function makeFaces(c,i,foot,hint){
+ c.p=c.p||[];c.arrows=c.arrows||[];c.g=c.g||"top";
+ const hd=t=>`<div class="hd"><span class="tag">${t}</span><span class="age">U5–9</span></div>`;
+ const lis=t=>(t||"").split("|").filter(Boolean).map(x=>`<li>${x}</li>`).join("");
+ const dia=(sv,id)=>c.art?artSvg(c,sv,id):pitch(c,sv,id);
+ if(c.ssg){
+  return [`<div class="face front">${hd("Game: "+c.who)}<h2>${c.title}</h2>${dia(false,"f"+i)}<p class="sit"><b>Set up:</b> ${c.setup}</p><p class="gh">How to play</p><ol class="steps">${lis(c.play)}</ol><p class="hint">${hint}</p>${foot}</div>`,
+   `<div class="face back">${hd("Game: "+c.who)}<h2>${c.title}: the rules</h2>${dia(true,"b"+i)}<p class="why"><b>Score:</b> ${c.score}</p><p class="why"><b>Easier:</b> ${c.easier}</p><p class="why"><b>Harder:</b> ${c.harder}</p><p class="why"><b>Look for:</b> ${c.look}</p><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+ }
+ const L=["A","B","C"],T="ABC".indexOf(c.ans),co=[c.opts[c.ci],...c.opts.filter((_,j)=>j!==c.ci)],arr=[];let w=1;
+ for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
+ const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
+ return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${dia(false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
+  `<div class="face back">${hd(c.n+": answer")}<p class="ans">Best choice: <span>${L[T]}</span></p>${dia(true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+}
+CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
+
+return {CARDS,makeFaces,NAMES,SC,FOOT,LOGO}})();
+const PI=(()=>{
+const LOGO=`<svg class="logo" viewBox="0 0 104 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Match Moments"><circle cx="15" cy="15" r="14.2" fill="#1d4a35" stroke="#f5c518" stroke-width="1.6"/><path d="M4.5 10.5h6M3.2 15h6.6M5.2 19.5h6" stroke="#f5c518" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 3.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#f5c518"/><g transform="translate(19.5,16)"><circle r="7.6" fill="#fff" stroke="#14231b" stroke-width="1"/><polygon points="0,-2.6 2.5,-0.8 1.6,2.1 -1.6,2.1 -2.5,-0.8" fill="#14231b"/><path d="M0 -2.6V-5.4M2.5 -0.8L5.2 -1.7M1.6 2.1L3.3 4.5M-1.6 2.1L-3.3 4.5M-2.5 -0.8L-5.2 -1.7" stroke="#14231b" stroke-width="1" fill="none"/></g><text x="36" y="14" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="13" fill="#14231b" textLength="56" lengthAdjust="spacingAndGlyphs">MATCH</text><text x="36" y="26" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="10" fill="#1d4a35" textLength="56" lengthAdjust="spacingAndGlyphs">MOMENTS</text><rect x="36" y="28" width="56" height="1.4" rx=".7" fill="#f5c518"/><text x="95" y="8.5" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="4.6" fill="#14231b">TM</text></svg>`;
+const FOOT=`<div class="foot">${LOGO}<span>© 2026 Match Moments™<br>All rights reserved</span></div>`;
+const COL={a:"#2f6fde",me:"#2f6fde",d:"#d9453b"};
+const OLDD={C:[],CI:[],STEPS:[]};
+function cone(x,y){return `<polygon points="${x},${y-5.5} ${x-4.6},${y+3.5} ${x+4.6},${y+3.5}" fill="#f08a1c" stroke="#fff" stroke-width=".9"/>`}
+let _K=1;const _r=t=>(t==="me"?9:8)*_K;
+function _bp(c,i){const t=c.p[i][0],r=_r(t),fw=t==="d"?1:-1;return [c.p[i][1]+4,c.p[i][2]+fw*(r+7)]}
+function _push(pt,ox,oy,m,cl){const dx=pt[0]-ox,dy=pt[1]-oy,d=Math.hypot(dx,dy);if(d>=m)return 0;const ux=dx/(d||1),uy=dy/(d||1);pt[0]=Math.max(cl[0],Math.min(cl[2],pt[0]+ux*(m-d)));pt[1]=Math.max(cl[1],Math.min(cl[3],pt[1]+uy*(m-d)));return 1}
+function _pillPos(c,x,y,t,solved,circ){
+ const A=c.arrows,r=_r(t)+2;let bq=null,bs=1e9;
+ for(let ang=0;ang<360;ang+=15){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),dd=r+2+14*Math.abs(ux)+5.75*Math.abs(uy),cx=x+ux*dd,cy=y+uy*dd,lx=cx-14,ly=cy-5.75;
+  let sc=(solved?.3*Math.abs(uy):.3*Math.abs(ux))+(uy>0?.1:0);
+  if(c.corner){const bt=c.g==="bottom";if(lx<(c.thr==="L"?-58:3)||lx+28>250||ly<(bt?3:-46)||ly+11.5>(bt?286:237))sc+=100}else if(lx<3||lx+28>197||ly<3||ly+11.5>237)sc+=100;
+  circ.forEach(([ox,oy,or])=>{if(Math.abs(ox-x)<.1&&Math.abs(oy-y)<.1)return;const qx=Math.max(lx,Math.min(lx+28,ox)),qy=Math.max(ly,Math.min(ly+11.5,oy)),d=Math.hypot(ox-qx,oy-qy);if(d<or)sc+=(or-d)*4});
+  if(solved)A.forEach(([,x1,y1,x2,y2])=>{for(let u=0;u<=1.001;u+=.1){const qx=x1+(x2-x1)*u,qy=y1+(y2-y1)*u;if(qx>lx-2&&qx<lx+30&&qy>ly-2&&qy<ly+13.5)sc+=1.5}});
+  if(sc<bs){bs=sc;bq=[cx,cy,lx,ly]}}
+ return bq}
+function declutter(c){
+ if(c._dc)return;c._dc=1;c.p=c.p||[];c.arrows=c.arrows||[];
+ const P=c.p,N=P.length,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ const o=P.map(p=>[p[1],p[2]]),Wt=i=>c.corner&&i===c.ct?1e4:P[i][0]==="me"?.35:1;
+ if(!c.bands){
+  for(let it=0;it<90;it++){let mv=0;
+   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const dx=P[j][1]-P[i][1],dy=P[j][2]-P[i][2],d=Math.hypot(dx,dy),m=6+(((P[i][0]==="me"||P[j][0]==="me")?25:22)-6)*_K;
+    if(d<m){let ux=dx/(d||1),uy=dy/(d||1);if(d<.01){ux=Math.cos(i*2.1+j);uy=Math.sin(i*2.1+j)}
+     const g=m-d,wi=Wt(i),wj=Wt(j),s=wi+wj;P[i][1]-=ux*g*wi/s;P[i][2]-=uy*g*wi/s;P[j][1]+=ux*g*wj/s;P[j][2]+=uy*g*wj/s;mv=1}}
+   for(let i=0;i<N;i++)if(hb(i)){const b=_bp(c,i);for(let j=0;j<N;j++)if(j!==i){const q=[P[j][1],P[j][2]];if(_push(q,b[0],b[1],17.5,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}}
+   (c.cones||[]).forEach(([cx,cy])=>{for(let j=0;j<N;j++){const q=[P[j][1],P[j][2]];if(_push(q,cx,cy,_r(P[j][0])+10,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}});
+   P.forEach((p,i)=>{if(c.corner&&i===c.ct)return;p[1]=Math.max(12,Math.min(188,p[1]));p[2]=Math.max(12,Math.min(228,p[2]))});
+   if(!mv)break}
+ }
+ const dl=P.map((p,i)=>[p[1]-o[i][0],p[2]-o[i][1]]),no=(x,y,r)=>{let b=-1,d=r;o.forEach(([ox,oy],j)=>{const e=Math.hypot(ox-x,oy-y);if(e<d){d=e;b=j}});return b};
+ A.forEach(a=>{const [k,x1,y1,x2,y2]=a,s=no(x1,y1,18);
+  if(s>=0){a[1]+=dl[s][0];a[2]+=dl[s][1];if(k==="run"){a[3]+=dl[s][0];a[4]+=dl[s][1]}}
+  if(k==="pass"||k==="opt"){const e=no(x2,y2,16);if(e>=0&&e!==s){a[3]+=dl[e][0];a[4]+=dl[e][1]}}});
+ const runs=A.filter(a=>a[0]==="run"),bnds=[12,12,188,228],used=[];
+ const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
+ const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
+ runs.forEach(a=>{
+  const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
+  const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
+  for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
+   const th=th0+dth*Math.PI/180,gx=x1+Math.cos(th)*Math.max(24,L),gy=y1+Math.sin(th)*Math.max(24,L);
+   let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
+   if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
+   P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
+    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+   hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
+   (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
+   used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
+   if(sc<bs){bs=sc;best=[gx,gy]}}
+  a[3]=best[0];a[4]=best[1];used.push(best)});
+ const mi=P.findIndex(p=>p[0]==="me");
+ if(mi>=0){const circ0=[];P.forEach(([t,x,y],i)=>{circ0.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ0.push([b[0],b[1],8])}});runs.forEach(r=>circ0.push([r[3],r[4],9]));c._pillS=_pillPos(c,P[mi][1],P[mi][2],"me",true,circ0)}
+ const placed=[];
+ A.forEach(a=>{if(a[0]==="opt"){a.bd=null;return}
+  const [,x1,y1,x2,y2]=a,L=Math.hypot(x2-x1,y2-y1)||1,px=-(y2-y1)/L,py=(x2-x1)/L;let best=[(x1+x2)/2,(y1+y2)/2],bs=1e9;
+  const ob=[];P.forEach(p=>ob.push([p[1],p[2],_r(p[0])+1]));
+  P.forEach((p,i)=>{if(hb(i)){const b=_bp(c,i);ob.push([b[0],b[1],7])}});
+  runs.forEach(r=>ob.push([r[3],r[4],9]));(c.cones||[]).forEach(([cx,cy])=>ob.push([cx,cy,6]));placed.forEach(q=>ob.push([q[0],q[1],7]));
+  for(const t of [.5,.42,.58,.34,.66,.26,.74,.18,.82])for(const off of [0,8,-8,14,-14,20,-20,26,-26]){
+   const bx=x1+(x2-x1)*t+px*off,by=y1+(y2-y1)*t+py*off;let sc=Math.abs(off)*.06+Math.abs(t-.5)*3;
+   ob.forEach(([ox,oy,r])=>{const d=Math.hypot(bx-ox,by-oy);if(d<r+7.5)sc+=(r+7.5-d)*2.5});
+   if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3],qx=Math.max(lx,Math.min(lx+28,bx)),qy=Math.max(ly,Math.min(ly+11.5,by)),d=Math.hypot(bx-qx,by-qy);if(d<8.5)sc+=(8.5-d)*3}
+   if(bx<8||bx>192||by<8||by>232)sc+=50;
+   if(sc<bs){bs=sc;best=[bx,by]}}
+  a.bd=best;placed.push(best)});
+}
+function tightVB(c){
+ if(c.wide){const bot=c.g==="bottom";let lo=1e9,hi=-1e9;const ex=(a,b)=>{lo=Math.min(lo,a);hi=Math.max(hi,b)};(c.p||[]).forEach(q=>ex(q[2]-26-(_K-1)*20,q[2]+40+(_K-1)*20));(c.arrows||[]).forEach(a=>ex(Math.min(a[2]-12,a[4]-16),Math.max(a[2]+10,a[4]+12+(_K-1)*14)));(c.bands||[]).forEach(b=>ex(b[0]-10,b[1]+12));(c.hlines||[]).forEach(h=>ex(h[0]-30,h[0]+30));if(c.area)ex(c.area[1]-10,c.area[1]+c.area[3]+10);(c.cones||[]).forEach(q=>ex(q[1]-14,q[1]+14));(c.dots||[]).forEach(q=>ex(q[1]-10,q[1]+10));if(c.ballXY)ex(c.ballXY[1]-14,c.ballXY[1]+14);if(c.flight)ex(c.flight[1]-12,c.flight[1]+12);let y0,y1;if(c.nogoal||c.area){y0=lo;y1=hi}else if(bot){y0=Math.min(0,lo)>-1?Math.max(0,lo-14):lo;y1=Math.max(240,hi)}else{y0=Math.min(0,lo);y1=hi}y0=Math.max(c.corner?-50:-30,y0);const h=c.corner?150:Math.max(150,y1-y0);if(c.nogoal||c.area){y0=(y0+y1)/2-h/2}else if(bot){y0=y1-h}const w=h*1.5;const ex2=c.corner?(c.thr?50:42):0;c._vb=[100-w/2-(c.thr==="L"?ex2:0),y0,w+ex2,h];c._ex=ex2;return c._vb.map(v=>v.toFixed(1)).join(" ")}
+ if(c.bands||c.hlines)return "0 0 200 240";
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ const add=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};
+ (c.p||[]).forEach(([t,x,y])=>{add(x,y,12);if(t==="me"){x0=Math.min(x0,x-52);x1=Math.max(x1,x+52);y0=Math.min(y0,y-32);y1=Math.max(y1,y+30)}});
+ (c.arrows||[]).forEach(([k,a,b,e,f])=>{add(a,b,4);add(e,f,10)});
+ (c.cones||[]).forEach(([x,y])=>add(x,y,8));(c.dots||[]).forEach(([x,y])=>add(x,y,6));
+ if(c.area){add(c.area[0],c.area[1],2);add(c.area[0]+c.area[2],c.area[1]+c.area[3],2)}
+ if(!c.nogoal){if(c.g!=="bottom"){if(y0<95)y0=Math.min(y0,0)}else if(y1>145)y1=Math.max(y1,238)}
+ if(x0>1e8)return "0 0 200 240";
+ let w=x1-x0+20,h=y1-y0+20;w=Math.max(w,130);
+ if(w/h>5/6)h=w*6/5;else w=h*5/6;
+ if(w>=200||h>=240)return "0 0 200 240";
+ let x=(x0+x1)/2-w/2,y=(y0+y1)/2-h/2;x=Math.max(0,Math.min(200-w,x));y=Math.max(0,Math.min(240-h,y));
+ return [x,y,w,h].map(v=>v.toFixed(1)).join(" ")}
+function keepySVG(solved,id){
+ const lab=(x,y,t,side)=>{const w=t.length*5.6+12,rx=side==="r"?x:x-w;return `<line x1="${side==="r"?x-9:x+9}" y1="${y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="1.6"/><rect x="${rx}" y="${y-8}" width="${w}" height="16" rx="8" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${rx+w/2}" y="${y+3.6}" font-size="9.5" font-weight="800" fill="#14231b" text-anchor="middle">${t}</text>`};
+ let s=`<svg class="pitch" viewBox="0 0 200 240" role="img" aria-label="Diagram: a player juggling a ball, showing the body parts to use"><defs><g id="${id}kb"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="7" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-3.3 3.2,-1.1 2,2.7 -2,2.7 -3.2,-1.1" fill="#14231b"/><path d="M0 -3.3V-6.8M3.2 -1.1L6.6 -2.3M2 2.7L4.1 5.6M-2 2.7L-4.1 5.6M-3.2 -1.1L-6.6 -2.3" stroke="#14231b" stroke-width="1.3" fill="none"/></g></defs><rect width="200" height="240" fill="#2d7a4f"/>`;
+ for(let i=0;i<6;i++)s+=`<rect y="${i*40}" width="200" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="3" y="3" width="194" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ s+=`<ellipse cx="100" cy="208" rx="38" ry="5" fill="#000" opacity=".18"/>`;
+ s+=`<path d="M83 158 L97 158 L96 194 L84 194 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M104 158 L118 158 L114 193 L102 193 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M83.6 171 H96.6 M83.4 174.5 H96.4 M103.2 171 H116 M102.8 174.5 H115.6" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<ellipse cx="89" cy="199" rx="8.5" ry="5.5" transform="rotate(25 89 199)" fill="#14231b" stroke="#fff" stroke-width="1.4"/><ellipse cx="106" cy="196.5" rx="8.5" ry="5.5" transform="rotate(30 106 196.5)" fill="#14231b" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<path d="M84.6 134 H115.4 L118.4 159.5 H102.6 L100.6 147 L98.4 159.5 H82 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+ s+=`<rect x="84" y="86" width="31.5" height="52" rx="10" fill="#2f6fde" stroke="#fff" stroke-width="2.4"/>`;
+ s+=`<path d="M74 108 L51 128" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M74 108 L51 128" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round"/>`;
+ s+=`<path d="M84 90 L70 100 L77 112 L84 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M115.4 90 L127 100 L121 111 L115.4 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
+ s+=`<path d="M124 106 L131 116 L108 124" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 106 L131 116 L108 124" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<circle cx="100" cy="71" r="11.4" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/><text x="106" y="102.5" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">10</text>`;
+ s+=`<use href="#${id}kb" x="100" y="26"/>`;
+ if(solved){s+=lab(131,68,"Head","r")+lab(131,88,"Chest","r")+lab(131,198,"Foot","r")+lab(69,84,"Shoulder","l")+lab(69,158,"Thigh","l")}
+ return s+`</svg>`}
+function pitch(c,solved,id){
+ if(c.svg==="keepy")return keepySVG(solved,id);
+ if(c.wide===undefined)c.wide=!(c.svg||c.art||c.nowide);
+ if(c.wide&&!c._sh){c._sh=1;const bot=c.g==="bottom";let lo=1e9,hi=-1e9;c.p.forEach(q=>{lo=Math.min(lo,q[2]);hi=Math.max(hi,q[2])});(c.arrows||[]).forEach(a=>{lo=Math.min(lo,a[2],a[4]);hi=Math.max(hi,a[2],a[4])});const dy=bot?Math.max(0,170-hi):-Math.max(0,lo-62);if(dy){c.p=c.p.map(q=>{const r=q.slice();r[2]+=dy;return r});c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();r[2]+=dy;r[4]+=dy;return r});if(c.ballXY)c.ballXY[1]+=dy;if(c.flight)c.flight[1]+=dy}}
+ {const n=(c.p||[]).length;_K=(c.wide&&!c.noscale)?(n<=1?1.75:n==2?1.6:n==3?1.45:n==4?1.3:n<=6?1.15:1):1}if(c.corner&&c._cp&&!c._ck){c._ck=1;const d=Math.max(5,(10.5*_K+(c.p[c.ct][0]==="me"?6.5:5)+7-12)/1.414),sy=c.g==="bottom"?-1:1;c.p=c.p.map(q=>q.slice());c.p[c.ct][1]=c._cp[0]+d;c.p[c.ct][2]=c._cp[1]-sy*d}if(c.thr&&!c._ck){c._ck=1;const t=c.p[c.ct],sd=c.thr==="R"?1:-1,me=t[0]==="me",R=(me?9:8)*_K+(me?6.5:5),edge=c.thr==="R"?209.5:-9.5,bx=edge+sd*7,ox=t[1],oy=t[2];c.p=c.p.map(q=>q.slice());c.p[c.ct][1]=bx+sd*(R+3);c.ballXY=[bx,oy];c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();if(Math.hypot(r[1]-ox,r[2]-oy)<26){const dx=r[3]-bx,dy=r[4]-oy,L=Math.hypot(dx,dy)||1;r[1]=bx+dx/L*7;r[2]=oy+dy/L*7}return r})}declutter(c);
+ const top=c.g==="top",by=top?4:200,gy=top?0:234,P=c.p,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ let s=`<svg class="pitch" viewBox="${tightVB(c)}" role="img" aria-label="Diagram: ${c.n}"><defs>`;
+ for(const k of ["pass","run","shot","opt"])s+=`<marker id="${id}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${k==="shot"?"#f5c518":"#fff"}"/></marker>`;
+ s+=`<g id="${id}ball"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="6" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-2.8 2.7,-0.9 1.7,2.3 -1.7,2.3 -2.7,-0.9" fill="#14231b"/><path d="M0 -2.8V-5.8M2.7 -0.9L5.6 -1.9M1.7 2.3L3.5 4.8M-1.7 2.3L-3.5 4.8M-2.7 -0.9L-5.6 -1.9" stroke="#14231b" stroke-width="1.2" fill="none"/></g>`;
+ s+=`</defs><rect x="${c.wide?-100:0}" y="${c.wide?-100:0}" width="${c.wide?400:200}" height="${c.wide?500:240}" fill="#2d7a4f"/>`;
+ for(let i=c.wide?-3:0;i<(c.wide?9:6);i++)s+=`<rect x="${c.wide?-100:0}" y="${i*40}" width="${c.wide?400:200}" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="${c.wide?c._vb[0]+3+(c.thr==="L"?c._ex:0):3}" y="3" width="${c.wide?c._vb[2]-6-(c.corner?c._ex:0):194}" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ if(!c.nogoal){s+=`<rect x="60" y="${by}" width="80" height="36" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/><rect x="84" y="${gy}" width="32" height="6" fill="#fff"/>`}
+ if(c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]}" width="${c.area[2]}" height="${c.area[3]}" rx="3" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+ if(c.wall&&c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]-1}" width="${c.area[2]}" height="8" rx="2" fill="#e3d3ac" stroke="#14231b" stroke-width=".8"/><text x="${c.area[0]+c.area[2]/2}" y="${c.area[1]+5.2}" font-size="6.4" font-weight="800" text-anchor="middle" fill="#14231b" font-family="Carlito,Arial,sans-serif">WALL</text>`;
+ (c.cones||[]).forEach(([cx,cy])=>{s+=cone(cx,cy)});
+ const free=(x,y,w)=>!P.some(([,px,py])=>px>x-9&&px<x+w+9&&py>y-17&&py<y+9);
+ if(c.hlines)c.hlines.forEach(([hy,ht])=>{s+=`<line x1="6" y1="${hy}" x2="194" y2="${hy}" stroke="#f5c518" stroke-width="1.6" stroke-dasharray="6 4"/>`});
+ if(solved&&c.dots)c.dots.forEach(([dx,dy])=>{s+=`<circle cx="${dx}" cy="${dy}" r="3" fill="#fff" stroke="#14231b" stroke-width=".9"/>`});
+ if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>{s+=`<rect x="6" y="${y1}" width="188" height="${y2-y1}" rx="6" fill="#f5c518" fill-opacity=".18" stroke="#f5c518" stroke-width="1.5" stroke-dasharray="4 3"/>`});
+ const inv=new Set(),near=(x,y,r)=>{let b=-1,d=r;P.forEach(([,px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
+ const ghosts=[];if(c.corner&&c.p[c.ct][0]==="me")inv.add(c.ct);
+ if(solved)A.forEach(a=>{const [k,x1,y1,x2,y2]=a,q=near(x1,y1,18);
+  if(q>=0&&P[q][0]!=="d")inv.add(q);
+  if(k==="pass"){const b=near(x2,y2,16);if(b>=0&&P[b][0]!=="d")inv.add(b)}
+  const col=k==="shot"?"#f5c518":"#fff";
+  if(k!=="opt")s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f5c518" stroke-opacity=".4" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${k==="shot"?3.2:k==="opt"?1.6:2.4}" stroke-opacity="${k==="opt"?.85:1}" ${k==="run"?'stroke-dasharray="5 4"':k==="opt"?'stroke-dasharray="1.5 3" stroke-linecap="round"':''} marker-end="url(#${id}${k})"/>`;
+  if(k==="run"){const m=near(x1,y1,18);ghosts.push([x2,y2]);s+=`<circle cx="${x2}" cy="${y2}" r="${8*_K}" fill="${m>=0?COL[P[m][0]]:"#2f6fde"}" fill-opacity=".35" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/>`}});
+ const circ=[];
+ P.forEach(([t,x,y],i)=>{circ.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ.push([b[0],b[1],8])}});
+ ghosts.forEach(g=>circ.push([g[0],g[1],9]));
+ if(solved)A.forEach(a=>{if(a.bd)circ.push([a.bd[0],a.bd[1],8])});
+ let ylab="";
+ P.forEach(([t,x,y],i)=>{
+  if(inv.has(i))s+=`<circle cx="${x}" cy="${y}" r="${_r(t)+(t==="me"?6.5:5)}" fill="#f5c518" fill-opacity=".3" stroke="#f5c518" stroke-width="2.5"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="${_r(t)}" opacity="${solved&&!inv.has(i)&&!c.bands?.55:1}" fill="${COL[t]}" stroke="#fff" stroke-width="${t==="me"?3:1.5}"/>`;
+  if(t==="me"){
+   const r=_r(t)+2;let bq=solved&&c._pillS?c._pillS:_pillPos(c,x,y,t,solved,circ);
+   const [cx,cy,lx,ly]=bq,vx=x-cx,vy=y-cy,D=Math.hypot(vx,vy)||1,ux=vx/D,uy=vy/D,tb=1/Math.max(Math.abs(ux)/14,Math.abs(uy)/5.75),bx=cx+ux*tb,byy=cy+uy*tb,tx=x-ux*(r-1),ty=y-uy*(r-1);
+   ylab+=`<polygon points="${(bx-uy*3.5).toFixed(1)},${(byy+ux*3.5).toFixed(1)} ${(bx+uy*3.5).toFixed(1)},${(byy-ux*3.5).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}" fill="#f5c518" stroke="#14231b" stroke-width="1"/><rect class="pill" x="${lx}" y="${ly}" width="28" height="11.5" rx="5.75" fill="#f5c518" stroke="#14231b" stroke-width="1.3"/><text x="${cx}" y="${ly+8.6}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">YOU</text>`}
+  if(hb(i)){const b=_bp(c,i);s+=`<use href="#${id}ball" x="${b[0]}" y="${b[1]}"/>`}
+ });
+ s+=ylab;if(c.corner&&c._cp)s+=cornerSVG(c);if(c.ballXY)s+=`<use href="#${id}ball" x="${c.ballXY[0]}" y="${c.ballXY[1]}"/>`;let bn=0;
+ if(solved)A.forEach(a=>{if(a[0]==="opt"||!a.bd)return;bn++;const [mx,my]=a.bd;s+=`<circle class="bdg" cx="${mx}" cy="${my}" r="6.5" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${mx}" y="${my+3.3}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">${bn}</text>`});
+  {const LB=[];(c.hlines||[]).forEach(([hy,ht])=>LB.push([ht,"#f5c518",8.5,[hy-12,hy+1,hy+13,hy-24,hy+25,hy+37,hy-36]]));if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>LB.push([t,"#fff",9,[y1-8],y2+26]));
+  const segs=[];A.forEach(a=>{if(a[0]==="opt"&&!solved)return;for(let u=0;u<=1.001;u+=.04)segs.push([a[1]+(a[3]-a[1])*u,a[2]+(a[4]-a[2])*u])});if(!c.nogoal)for(let u=60;u<=140;u+=3){segs.push([u,by],[u,by+36])}if(!c.nogoal)for(let u=by;u<=by+36;u+=3){segs.push([60,u],[140,u])}const used=[];let lab="";
+  const VB=tightVB(c).split(" ").map(Number);LB.forEach(([t,col,fs0,YS0,ymax])=>{let best=null,bs=1e9,fsB=fs0;
+   for(const fs of (ymax?[fs0,8,7.2,6.6,6]:[fs0])){if(bs<40)break;const w=t.length*fs*.62+8,h=fs+4;const YS=ymax?(()=>{const r=[];for(let y=YS0[0];y+h<=ymax-1;y+=2)r.push(y);return r})():YS0;
+   YS.forEach((y0,yi)=>{if(y0<VB[1]+2||y0+h>VB[1]+VB[3]-2||(ymax&&y0+h>ymax-1))return;for(let x=Math.max(VB[0]+4,ymax?10:0);x<=Math.min(VB[0]+VB[2]-4,ymax?190:999)-w;x+=2){const sc=Math.abs(x-VB[0])*.01+(ymax?Math.abs(y0-(YS0[0]+10))*.05:yi*.5);let s2=sc;
+    const near=(ox,oy,r)=>{const qx=Math.max(x,Math.min(x+w,ox)),qy=Math.max(y0,Math.min(y0+h,oy));return Math.hypot(ox-qx,oy-qy)<r};
+    circ.forEach(([ox,oy,r])=>{if(near(ox,oy,r+5))s2+=40});
+    segs.forEach(([ox,oy])=>{if(ox>x-2&&ox<x+w+2&&oy>y0-2&&oy<y0+h+2)s2+=6});
+    if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3];if(x<lx+30&&x+w>lx-2&&y0<ly+13.5&&y0+h>ly-2)s2+=40}
+    used.forEach(([ux,uy,uw,uh])=>{if(x<ux+uw+2&&x+w>ux-2&&y0<uy+uh+2&&y0+h>uy-2)s2+=60});
+    if(s2<bs){bs=s2;best=[x,y0,w,h];fsB=fs}}})}
+   if(!best)return;used.push(best);const [x,y0,w,h]=best,fs=fsB;lab+=`<rect x="${x}" y="${y0}" width="${w}" height="${h}" rx="3" fill="#14231b" fill-opacity=".72"/><text x="${x+4}" y="${y0+h-4}" font-size="${fs}" font-weight="800" fill="${col}">${t}</text>`});
+  s+=lab}
+ return s+`</svg>`;
+}
+
+const PACK="U10–13";
+const SECS={A:["Attack","#f08a1c","#14231b"],D:["Defence","#7b4fd1","#fff"],F:["Formations 9v9","#d6489a","#fff"],T:["Technique","#8fb520","#14231b"],K:["Goalkeeper","#14a38b","#14231b"],G:["Small-sided games","#3c9be0","#14231b"],P:["Positions","#b5651d","#fff"],S:["Spatial awareness","#e0a800","#14231b"]};
+const SC={},NAMES={};for(const k in SECS){SC[k]=[SECS[k][1],SECS[k][2]];NAMES[k]=SECS[k][0]}
+const fixS=s=>typeof s==="string"?s.replace(/(\d) v (\d)/g,"$1v$2"):s;
+function O(i,s,ov){
+ const o=JSON.parse(JSON.stringify(OLDD.C[i]));o.ci=+OLDD.CI[i];o.steps=OLDD.STEPS[i];o.s=s;delete o.best;Object.assign(o,ov||{});
+ for(const k of ["n","title","sit","why","tip","steps"])o[k]=fixS(o[k]);
+ o.opts=o.opts.map(fixS);o.nots=o.nots.map(x=>fixS(x.replace(/^[ABC]: /,"")));return o}
+const BANDS=(a,b,c)=>[[172,214,"1 "+a],[118,166,"2 "+b],[64,112,"3 "+c]];
+const GK=["a",100,226];
+const CARDS=[{"n":"Overload: 3v2","title":"Three attackers against two defenders","g":"top","p":[["me",100,190],["a",40,150],["a",160,150],["d",80,118],["d",122,112]],"ball":"me","arrows":[["run",100,182,100,148],["run",160,142,168,100],["pass",104,146,166,106],["shot",168,98,112,14]],"sit":"You have the ball and your team is up in numbers.","opts":["Pass wide straight away, before the defenders move","Run forward, then pass wide to the free runner","Run forward, then pass to the attacker who is marked"],"why":"Both defenders are in the middle, so the wide player is free. Running forward holds them there for a moment longer.","nots":["Pass straight away and the defenders stay where they are. Run at them first so one has to commit.","Passing to a marked player wastes your extra attacker. Find the free one."],"tip":"An overload means more attackers than defenders. Use it to find a free player.","ci":1,"steps":"Run forward to hold both defenders|Winger runs on wide|Pass wide to the free winger|Winger shoots","s":"A","ans":"B"},{"s":"D","n":"Counter-press","title":"You have just lost the ball","p":[["me",100,140],["d",100,100],["a",54,134],["a",146,128],["a",100,182],["d",56,60],["d",146,56]],"ball":1,"arrows":[["run",100,134,100,114],["run",54,128,80,108],["run",146,122,120,106]],"sit":"The other team is not organised yet.","opts":["Press the ball straight away with all your players","Press the ball straight away with the nearest players","Drop into a compact shape first, then press once they are organised"],"ci":1,"nots":["If everyone rushes in, one pass beats you all and leaves big gaps. Use the nearest players.","Waiting lets them settle. The first few seconds after losing it are your best chance to win it back."],"why":"The moment after you lose the ball is when the other team is least organised. Press at once to win it back, or at least slow them down. This is the counter-press, and it works best in the first few seconds.","tip":"Lose it, win it. Press in the first 5 seconds.","steps":"The nearest player presses straight away|Teammates close in to surround the ball|Win it back before they get organised","ans":"C"},{"n":"Keep your shape","title":"Your teammate has the ball on the left","g":"top","p":[["a",100,226],["a",45,198],["a",100,202],["a",155,198],["a",45,152],["a",100,152],["a",155,152],["a",75,98],["a",125,98]],"ball":4,"arrows":[["run",100,198,80,198],["run",100,150,78,150],["run",125,95,98,95]],"sit":"What should the rest of the team do?","opts":["Slide across together as a block, so there are always passing options and cover","Slide across as a block, but the back line stays still","Only the nearest players move, so everyone else keeps their position"],"why":"A team that moves together keeps the gaps small. The ball carrier always has a pass, and there is cover behind them.","nots":["The back line must move too, or gaps open between the lines.","If only some players move, big gaps appear between players."],"tip":"Move together. Think block, not crowd.","ci":0,"steps":"Back line slides across towards the ball|Midfield slides across with them|Striker moves across so there is a triangle to pass to","s":"F","ans":"B"},{"n":"Receiving the ball","title":"A pass is coming – a defender is a few steps behind you","g":"top","p":[["me",100,140],["d",114,104],["a",100,205]],"ball":2,"arrows":[["pass",100,198,100,150],["run",96,134,76,106]],"sit":"You have your back to goal. The defender is a few steps away, so you have a little space.","opts":["Check over your shoulder, then turn towards the defender to surprise them","Check over your shoulder early, then watch only the ball until it arrives","Check over your shoulder, then turn away from them"],"why":"A quick look tells you where they are. Then you can take your first touch away from them and face the goal.","nots":["Turning towards the defender takes you straight into them. Turn away from them.","Defenders move. Check again as the ball arrives."],"tip":"Look before the ball arrives, not after. If the defender is tight on you, reset instead.","ci":2,"steps":"Look over your shoulder as the pass comes|Turn away from the defender with your first touch","s":"T","ans":"B"},{"n":"Narrowing the angle","title":"An attacker runs in from the wing","g":"bottom","p":[["me",100,226],["d",168,190]],"ball":1,"arrows":[["run",100,222,116,210]],"sit":"They are on your right, outside the box, with nobody close.","opts":["Come out a few steps, but stand at the post nearest the attacker","Run out as far as you can to close them down","Come out a few steps, between the ball and the middle of the goal"],"why":"Coming out makes the target smaller. Standing in line with the ball and the goal covers more of it.","nots":["Standing at a post leaves the rest of the goal open.","Too far out and they can chip you or dribble round you."],"tip":"Make the goal look small.","ci":2,"steps":"Come out a few steps, between the ball and the middle of the goal","s":"K","ans":"B"}];
+function makeFaces(c,i,foot,hint){
+ c.p=c.p||[];c.arrows=c.arrows||[];c.g=c.g||"top";
+ const hd=t=>`<div class="hd"><span class="tag">${t}</span><span class="agew">${c.u12?'<span class="age u12">U12 and above</span>':''}<span class="age">${PACK}</span></span></div>`;
+ const lis=t=>(t||"").split("|").filter(Boolean).map(x=>`<li>${x}</li>`).join("");
+ if(c.ssg){
+  return [`<div class="face front">${hd("Game: "+c.who)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit"><b>Set up:</b> ${c.setup}</p><p class="gh">How to play</p><ol class="steps">${lis(c.play)}</ol><p class="hint">${hint}</p>${foot}</div>`,
+   `<div class="face back">${hd("Game: "+c.who)}<h2>${c.title}: the rules</h2>${pitch(c,true,"b"+i)}<p class="why"><b>Score:</b> ${c.score}</p><p class="why"><b>Easier:</b> ${c.easier}</p><p class="why"><b>Harder:</b> ${c.harder}</p><p class="why"><b>Look for:</b> ${c.look}</p><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+ }
+ const L=["A","B","C"],T="ABC".indexOf(c.ans),co=[c.opts[c.ci],...c.opts.filter((_,j)=>j!==c.ci)],arr=[];let w=1;
+ for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
+ const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
+ return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
+  `<div class="face back">${hd(c.n+": answer")}<p class="ans">Best choice: <span>${L[T]}</span></p>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+}
+CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
+{CARDS.forEach(c=>{if(!/throw-in/i.test(c.n)||c.art||!c.p||c.corner)return;const ix=typeof c.ball==="number"&&c.ball>=0?c.ball:c.p.findIndex(q=>q[0]==="me");if(ix<0)return;c.corner="T";c.thr=c.p[ix][1]>100?"R":"L";c.ct=ix;c.ball=-1;c.ballXY=[0,c.p[ix][2]]})}
+{CARDS.forEach(c=>{if(!/corner/i.test(c.n)||c.corner||c.art||!c.p)return;const ix=c.p.findIndex(q=>q[1]>=186&&(q[2]<=14||q[2]>=226)&&(q[0]==="me"||q[0]==="d"));if(ix<0)return;const bot=c.p[ix][2]>100,cx=209.5,cy=bot?237:3,sy=bot?-1:1,sx=-1,old=[c.p[ix][1],c.p[ix][2]];c.corner="R";c.g=bot?"bottom":"top";c.ct=ix;c.p=c.p.map(q=>q.slice());c.p[ix][1]=cx+sx*27;c.p[ix][2]=cy+sy*27;c._cp=[cx,cy];c.ballXY=[cx+sx*8.5,cy+sy*8.5];c.ball=-1;c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();if(Math.hypot(r[1]-old[0],r[2]-old[1])<24){const dx=r[3]-c.ballXY[0],dy=r[4]-c.ballXY[1],L=Math.hypot(dx,dy)||1;r[1]=c.ballXY[0]+dx/L*7;r[2]=c.ballXY[1]+dy/L*7}else if(Math.hypot(r[1]-old[0],r[2]-old[1])<30){}return r});c.nogc=1})}
+const cornerSVG=c=>{const [cx,cy]=c._cp,sx=-1,sy=c.g==="bottom"?-1:1;return `<path d="M${cx+sx*17} ${cy} A17 17 0 0 ${sx*sy>0?1:0} ${cx} ${cy+sy*17}" fill="none" stroke="#fff" stroke-width="1.8"/><line x1="${cx-2}" y1="${cy+sy*2}" x2="${cx-2}" y2="${cy+sy*15}" stroke="#fff" stroke-width="1.6"/><polygon points="${cx-2},${cy+sy*15} ${cx-2},${cy+sy*8} ${cx-11},${cy+sy*11.5}" fill="#f5c518" stroke="#14231b" stroke-width=".8"/><circle cx="${cx-2}" cy="${cy+sy*2}" r="2.2" fill="#f5c518" stroke="#14231b" stroke-width="1"/>`};
+
+return {CARDS,makeFaces,NAMES,SC,FOOT,LOGO}})();
+const PA=(()=>{
+const LOGO=`<svg class="logo" viewBox="0 0 104 30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Match Moments"><circle cx="15" cy="15" r="14.2" fill="#1d4a35" stroke="#f5c518" stroke-width="1.6"/><path d="M4.5 10.5h6M3.2 15h6.6M5.2 19.5h6" stroke="#f5c518" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 3.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#f5c518"/><g transform="translate(19.5,16)"><circle r="7.6" fill="#fff" stroke="#14231b" stroke-width="1"/><polygon points="0,-2.6 2.5,-0.8 1.6,2.1 -1.6,2.1 -2.5,-0.8" fill="#14231b"/><path d="M0 -2.6V-5.4M2.5 -0.8L5.2 -1.7M1.6 2.1L3.3 4.5M-1.6 2.1L-3.3 4.5M-2.5 -0.8L-5.2 -1.7" stroke="#14231b" stroke-width="1" fill="none"/></g><text x="36" y="14" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="13" fill="#14231b" textLength="56" lengthAdjust="spacingAndGlyphs">MATCH</text><text x="36" y="26" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="10" fill="#1d4a35" textLength="56" lengthAdjust="spacingAndGlyphs">MOMENTS</text><rect x="36" y="28" width="56" height="1.4" rx=".7" fill="#f5c518"/><text x="95" y="8.5" font-family="Poppins,Archivo,system-ui,sans-serif" font-weight="700" font-size="4.6" fill="#14231b">TM</text></svg>`;
+const FOOT=`<div class="foot">${LOGO}<span>© 2026 Match Moments™<br>All rights reserved</span></div>`;
+const COL={a:"#2f6fde",me:"#2f6fde",d:"#d9453b",n:"#8a4fd6"};
+const OLDD={C:[],CI:[],STEPS:[]};
+function cone(x,y){return `<polygon points="${x},${y-5.5} ${x-4.6},${y+3.5} ${x+4.6},${y+3.5}" fill="#f08a1c" stroke="#fff" stroke-width=".9"/>`}
+let _K=1;const _r=t=>(t==="me"?9:8)*_K;
+function _bp(c,i){const t=c.p[i][0],r=_r(t),fw=t==="d"?1:-1;return [c.p[i][1]+4,c.p[i][2]+fw*(r+7)]}
+function _push(pt,ox,oy,m,cl){const dx=pt[0]-ox,dy=pt[1]-oy,d=Math.hypot(dx,dy);if(d>=m)return 0;const ux=dx/(d||1),uy=dy/(d||1);pt[0]=Math.max(cl[0],Math.min(cl[2],pt[0]+ux*(m-d)));pt[1]=Math.max(cl[1],Math.min(cl[3],pt[1]+uy*(m-d)));return 1}
+function _pillPos(c,x,y,t,solved,circ){
+ const A=c.arrows,r=_r(t)+2;let bq=null,bs=1e9;
+ for(let ang=0;ang<360;ang+=15){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),dd=r+2+14*Math.abs(ux)+5.75*Math.abs(uy),cx=x+ux*dd,cy=y+uy*dd,lx=cx-14,ly=cy-5.75;
+  let sc=(solved?.3*Math.abs(uy):.3*Math.abs(ux))+(uy>0?.1:0);
+  if(c.corner){const bt=c.g==="bottom";if(lx<(c.thr==="L"?-58:3)||lx+28>250||ly<(bt?3:-46)||ly+11.5>(bt?286:237))sc+=100}else if(lx<3||lx+28>197||ly<3||ly+11.5>237)sc+=100;
+  circ.forEach(([ox,oy,or])=>{if(Math.abs(ox-x)<.1&&Math.abs(oy-y)<.1)return;const qx=Math.max(lx,Math.min(lx+28,ox)),qy=Math.max(ly,Math.min(ly+11.5,oy)),d=Math.hypot(ox-qx,oy-qy);if(d<or)sc+=(or-d)*4});
+  if(solved)A.forEach(([,x1,y1,x2,y2])=>{for(let u=0;u<=1.001;u+=.1){const qx=x1+(x2-x1)*u,qy=y1+(y2-y1)*u;if(qx>lx-2&&qx<lx+30&&qy>ly-2&&qy<ly+13.5)sc+=1.5}});
+  if(sc<bs){bs=sc;bq=[cx,cy,lx,ly]}}
+ return bq}
+function declutter(c){
+ if(c._dc)return;c._dc=1;c.p=c.p||[];c.arrows=c.arrows||[];
+ const P=c.p,N=P.length,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ const o=P.map(p=>[p[1],p[2]]),Wt=i=>c.corner&&i===c.ct?1e4:P[i][0]==="me"?.35:1;
+ if(!c.bands){
+  for(let it=0;it<90;it++){let mv=0;
+   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const dx=P[j][1]-P[i][1],dy=P[j][2]-P[i][2],d=Math.hypot(dx,dy),m=6+(((P[i][0]==="me"||P[j][0]==="me")?25:22)-6)*_K;
+    if(d<m){let ux=dx/(d||1),uy=dy/(d||1);if(d<.01){ux=Math.cos(i*2.1+j);uy=Math.sin(i*2.1+j)}
+     const g=m-d,wi=Wt(i),wj=Wt(j),s=wi+wj;P[i][1]-=ux*g*wi/s;P[i][2]-=uy*g*wi/s;P[j][1]+=ux*g*wj/s;P[j][2]+=uy*g*wj/s;mv=1}}
+   for(let i=0;i<N;i++)if(hb(i)){const b=_bp(c,i);for(let j=0;j<N;j++)if(j!==i){const q=[P[j][1],P[j][2]];if(_push(q,b[0],b[1],17.5,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}}
+   (c.cones||[]).forEach(([cx,cy])=>{for(let j=0;j<N;j++){const q=[P[j][1],P[j][2]];if(_push(q,cx,cy,_r(P[j][0])+10,[12,12,188,228])){P[j][1]=q[0];P[j][2]=q[1];mv=1}}});
+   P.forEach((p,i)=>{if(c.corner&&i===c.ct)return;p[1]=Math.max(12,Math.min(188,p[1]));p[2]=Math.max(12,Math.min(228,p[2]))});
+   if(!mv)break}
+ }
+ const dl=P.map((p,i)=>[p[1]-o[i][0],p[2]-o[i][1]]),no=(x,y,r)=>{let b=-1,d=r;o.forEach(([ox,oy],j)=>{const e=Math.hypot(ox-x,oy-y);if(e<d){d=e;b=j}});return b};
+ A.forEach(a=>{const [k,x1,y1,x2,y2]=a,s=no(x1,y1,18);
+  if(s>=0){a[1]+=dl[s][0];a[2]+=dl[s][1];if(k==="run"){a[3]+=dl[s][0];a[4]+=dl[s][1]}}
+  if(k==="pass"||k==="opt"){const e=no(x2,y2,16);if(e>=0&&e!==s){a[3]+=dl[e][0];a[4]+=dl[e][1]}}});
+ const runs=A.filter(a=>a[0]==="run"),bnds=[12,12,188,228],used=[];
+ const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
+ const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
+ runs.forEach(a=>{
+  const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
+  const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
+  for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
+   const th=th0+dth*Math.PI/180,gx=x1+Math.cos(th)*Math.max(24,L),gy=y1+Math.sin(th)*Math.max(24,L);
+   let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
+   if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
+   P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
+    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+   hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
+   (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
+   used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
+   if(sc<bs){bs=sc;best=[gx,gy]}}
+  a[3]=best[0];a[4]=best[1];used.push(best)});
+ const mi=P.findIndex(p=>p[0]==="me");
+ if(mi>=0){const circ0=[];P.forEach(([t,x,y],i)=>{circ0.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ0.push([b[0],b[1],8])}});runs.forEach(r=>circ0.push([r[3],r[4],9]));c._pillS=_pillPos(c,P[mi][1],P[mi][2],"me",true,circ0)}
+ const placed=[];
+ A.forEach(a=>{if(a[0]==="opt"){a.bd=null;return}
+  const [,x1,y1,x2,y2]=a,L=Math.hypot(x2-x1,y2-y1)||1,px=-(y2-y1)/L,py=(x2-x1)/L;let best=[(x1+x2)/2,(y1+y2)/2],bs=1e9;
+  const ob=[];P.forEach(p=>ob.push([p[1],p[2],_r(p[0])+1]));
+  P.forEach((p,i)=>{if(hb(i)){const b=_bp(c,i);ob.push([b[0],b[1],7])}});
+  runs.forEach(r=>ob.push([r[3],r[4],9]));(c.cones||[]).forEach(([cx,cy])=>ob.push([cx,cy,6]));placed.forEach(q=>ob.push([q[0],q[1],7]));
+  for(const t of [.5,.42,.58,.34,.66,.26,.74,.18,.82])for(const off of [0,8,-8,14,-14,20,-20,26,-26]){
+   const bx=x1+(x2-x1)*t+px*off,by=y1+(y2-y1)*t+py*off;let sc=Math.abs(off)*.06+Math.abs(t-.5)*3;
+   ob.forEach(([ox,oy,r])=>{const d=Math.hypot(bx-ox,by-oy);if(d<r+7.5)sc+=(r+7.5-d)*2.5});
+   if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3],qx=Math.max(lx,Math.min(lx+28,bx)),qy=Math.max(ly,Math.min(ly+11.5,by)),d=Math.hypot(bx-qx,by-qy);if(d<8.5)sc+=(8.5-d)*3}
+   if(bx<8||bx>192||by<8||by>232)sc+=50;
+   if(sc<bs){bs=sc;best=[bx,by]}}
+  a.bd=best;placed.push(best)});
+}
+function tightVB(c){
+ if(c.wide){const bot=c.g==="bottom";let lo=1e9,hi=-1e9;const ex=(a,b)=>{lo=Math.min(lo,a);hi=Math.max(hi,b)};(c.p||[]).forEach(q=>ex(q[2]-26-(_K-1)*20,q[2]+40+(_K-1)*20));(c.arrows||[]).forEach(a=>ex(Math.min(a[2]-12,a[4]-16),Math.max(a[2]+10,a[4]+12+(_K-1)*14)));(c.bands||[]).forEach(b=>ex(b[0]-10,b[1]+12));(c.hlines||[]).forEach(h=>ex(h[0]-30,h[0]+30));if(c.area)ex(c.area[1]-10,c.area[1]+c.area[3]+10);(c.cones||[]).forEach(q=>ex(q[1]-14,q[1]+14));(c.dots||[]).forEach(q=>ex(q[1]-10,q[1]+10));if(c.ballXY)ex(c.ballXY[1]-14,c.ballXY[1]+14);if(c.flight)ex(c.flight[1]-12,c.flight[1]+12);let y0,y1;if(c.nogoal||c.area){y0=lo;y1=hi}else if(bot){y0=Math.min(0,lo)>-1?Math.max(0,lo-14):lo;y1=Math.max(240,hi)}else{y0=Math.min(0,lo);y1=hi}y0=Math.max(c.corner?-50:-30,y0);const h=c.corner?150:Math.max(150,y1-y0);if(c.nogoal||c.area){y0=(y0+y1)/2-h/2}else if(bot){y0=y1-h}const w=h*1.5;const ex2=c.corner?(c.thr?50:42):0;c._vb=[100-w/2-(c.thr==="L"?ex2:0),y0,w+ex2,h];c._ex=ex2;return c._vb.map(v=>v.toFixed(1)).join(" ")}
+ if(c.bands||c.hlines)return "0 0 200 240";
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ const add=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};
+ (c.p||[]).forEach(([t,x,y])=>{add(x,y,12);if(t==="me"){x0=Math.min(x0,x-52);x1=Math.max(x1,x+52);y0=Math.min(y0,y-32);y1=Math.max(y1,y+30)}});
+ (c.arrows||[]).forEach(([k,a,b,e,f])=>{add(a,b,4);add(e,f,10)});
+ if(c.ballXY)add(c.ballXY[0],c.ballXY[1],12);if(c.flight)add(c.flight[0],c.flight[1],6);
+ (c.cones||[]).forEach(([x,y])=>add(x,y,8));(c.dots||[]).forEach(([x,y])=>add(x,y,6));
+ if(c.area){add(c.area[0],c.area[1],2);add(c.area[0]+c.area[2],c.area[1]+c.area[3],2)}
+ if(!c.nogoal){if(c.g!=="bottom"){if(y0<95)y0=Math.min(y0,0)}else if(y1>145)y1=Math.max(y1,238)}
+ if(x0>1e8)return "0 0 200 240";
+ let w=x1-x0+20,h=y1-y0+20;w=Math.max(w,130);
+ if(w/h>5/6)h=w*6/5;else w=h*5/6;
+ if(w>=200||h>=240)return "0 0 200 240";
+ let x=(x0+x1)/2-w/2,y=(y0+y1)/2-h/2;x=Math.max(0,Math.min(200-w,x));y=Math.max(0,Math.min(240-h,y));
+ return [x,y,w,h].map(v=>v.toFixed(1)).join(" ")}
+function keepySVG(solved,id){
+ const lab=(x,y,t,side)=>{const w=t.length*5.6+12,rx=side==="r"?x:x-w;return `<line x1="${side==="r"?x-9:x+9}" y1="${y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="1.6"/><rect x="${rx}" y="${y-8}" width="${w}" height="16" rx="8" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${rx+w/2}" y="${y+3.6}" font-size="9.5" font-weight="800" fill="#14231b" text-anchor="middle">${t}</text>`};
+ let s=`<svg class="pitch" viewBox="0 0 200 240" role="img" aria-label="Diagram: a player juggling a ball, showing the body parts to use"><defs><g id="${id}kb"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="7" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-3.3 3.2,-1.1 2,2.7 -2,2.7 -3.2,-1.1" fill="#14231b"/><path d="M0 -3.3V-6.8M3.2 -1.1L6.6 -2.3M2 2.7L4.1 5.6M-2 2.7L-4.1 5.6M-3.2 -1.1L-6.6 -2.3" stroke="#14231b" stroke-width="1.3" fill="none"/></g></defs><rect width="200" height="240" fill="#2d7a4f"/>`;
+ for(let i=0;i<6;i++)s+=`<rect y="${i*40}" width="200" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="3" y="3" width="194" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ s+=`<ellipse cx="100" cy="208" rx="38" ry="5" fill="#000" opacity=".18"/>`;
+ s+=`<path d="M83 158 L97 158 L96 194 L84 194 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M104 158 L118 158 L114 193 L102 193 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M83.6 171 H96.6 M83.4 174.5 H96.4 M103.2 171 H116 M102.8 174.5 H115.6" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<ellipse cx="89" cy="199" rx="8.5" ry="5.5" transform="rotate(25 89 199)" fill="#14231b" stroke="#fff" stroke-width="1.4"/><ellipse cx="106" cy="196.5" rx="8.5" ry="5.5" transform="rotate(30 106 196.5)" fill="#14231b" stroke="#fff" stroke-width="1.4"/>`;
+ s+=`<path d="M84.6 134 H115.4 L118.4 159.5 H102.6 L100.6 147 L98.4 159.5 H82 Z" fill="#2f6fde" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+ s+=`<rect x="84" y="86" width="31.5" height="52" rx="10" fill="#2f6fde" stroke="#fff" stroke-width="2.4"/>`;
+ s+=`<path d="M74 108 L51 128" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M74 108 L51 128" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round"/>`;
+ s+=`<path d="M84 90 L70 100 L77 112 L84 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M115.4 90 L127 100 L121 111 L115.4 106 Z" fill="#2f6fde" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>`;
+ s+=`<path d="M124 106 L131 116 L108 124" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 106 L131 116 L108 124" fill="none" stroke="#2f6fde" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<circle cx="100" cy="71" r="11.4" fill="#2f6fde" stroke="#fff" stroke-width="2.5"/><text x="106" y="102.5" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">10</text>`;
+ s+=`<use href="#${id}kb" x="100" y="26"/>`;
+ if(solved){s+=lab(131,68,"Head","r")+lab(131,88,"Chest","r")+lab(131,198,"Foot","r")+lab(69,84,"Shoulder","l")+lab(69,158,"Thigh","l")}
+ return s+`</svg>`}
+function pitch(c,solved,id){
+ if(c.svg==="keepy")return keepySVG(solved,id);
+ if(c.wide===undefined)c.wide=!(c.svg||c.art||c.nowide);
+ if(c.wide&&!c._sh){c._sh=1;const bot=c.g==="bottom";let lo=1e9,hi=-1e9;c.p.forEach(q=>{lo=Math.min(lo,q[2]);hi=Math.max(hi,q[2])});(c.arrows||[]).forEach(a=>{lo=Math.min(lo,a[2],a[4]);hi=Math.max(hi,a[2],a[4])});const dy=bot?Math.max(0,170-hi):-Math.max(0,lo-62);if(dy){c.p=c.p.map(q=>{const r=q.slice();r[2]+=dy;return r});c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();r[2]+=dy;r[4]+=dy;return r});if(c.ballXY)c.ballXY[1]+=dy;if(c.flight)c.flight[1]+=dy}}
+ {const n=(c.p||[]).length;_K=(c.wide&&!c.noscale)?(n<=1?1.75:n==2?1.6:n==3?1.45:n==4?1.3:n<=6?1.15:1):1}if(c.corner&&c._cp&&!c._ck){c._ck=1;const d=Math.max(5,(10.5*_K+(c.p[c.ct][0]==="me"?6.5:5)+7-12)/1.414),sy=c.g==="bottom"?-1:1;c.p=c.p.map(q=>q.slice());c.p[c.ct][1]=c._cp[0]+d;c.p[c.ct][2]=c._cp[1]-sy*d}if(c.thr&&!c._ck){c._ck=1;const t=c.p[c.ct],sd=c.thr==="R"?1:-1,me=t[0]==="me",R=(me?9:8)*_K+(me?6.5:5),edge=c.thr==="R"?209.5:-9.5,bx=edge+sd*7,ox=t[1],oy=t[2];c.p=c.p.map(q=>q.slice());c.p[c.ct][1]=bx+sd*(R+3);c.ballXY=[bx,oy];c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();if(Math.hypot(r[1]-ox,r[2]-oy)<26){const dx=r[3]-bx,dy=r[4]-oy,L=Math.hypot(dx,dy)||1;r[1]=bx+dx/L*7;r[2]=oy+dy/L*7}return r})}declutter(c);
+ const top=c.g==="top",by=top?4:200,gy=top?0:234,P=c.p,A=c.arrows,hb=i=>c.ball===i||(c.ball==="me"&&P[i][0]==="me");
+ let s=`<svg class="pitch" viewBox="${tightVB(c)}" role="img" aria-label="Diagram: ${c.n}"><defs>`;
+ for(const k of ["pass","run","shot","opt"])s+=`<marker id="${id}${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${k==="shot"?"#f5c518":"#fff"}"/></marker>`;
+ s+=`<g id="${id}ball"><ellipse cx="1" cy="5.5" rx="5" ry="1.8" fill="#000" opacity=".25"/><circle r="6" fill="#fff" stroke="#14231b" stroke-width="1.3"/><polygon points="0,-2.8 2.7,-0.9 1.7,2.3 -1.7,2.3 -2.7,-0.9" fill="#14231b"/><path d="M0 -2.8V-5.8M2.7 -0.9L5.6 -1.9M1.7 2.3L3.5 4.8M-1.7 2.3L-3.5 4.8M-2.7 -0.9L-5.6 -1.9" stroke="#14231b" stroke-width="1.2" fill="none"/></g>`;
+ s+=`</defs><rect x="${c.wide?-100:0}" y="${c.wide?-100:0}" width="${c.wide?400:200}" height="${c.wide?500:240}" fill="#2d7a4f"/>`;
+ for(let i=c.wide?-3:0;i<(c.wide?9:6);i++)s+=`<rect x="${c.wide?-100:0}" y="${i*40}" width="${c.wide?400:200}" height="20" fill="#000" opacity=".06"/>`;
+ s+=`<rect x="${c.wide?c._vb[0]+3+(c.thr==="L"?c._ex:0):3}" y="3" width="${c.wide?c._vb[2]-6-(c.corner?c._ex:0):194}" height="234" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>`;
+ if(!c.nogoal){s+=`<rect x="60" y="${by}" width="80" height="36" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/><rect x="84" y="${gy}" width="32" height="6" fill="#fff"/>`}
+ if(c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]}" width="${c.area[2]}" height="${c.area[3]}" rx="3" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+ if(c.wall&&c.area)s+=`<rect x="${c.area[0]}" y="${c.area[1]-1}" width="${c.area[2]}" height="8" rx="2" fill="#e3d3ac" stroke="#14231b" stroke-width=".8"/><text x="${c.area[0]+c.area[2]/2}" y="${c.area[1]+5.2}" font-size="6.4" font-weight="800" text-anchor="middle" fill="#14231b" font-family="Carlito,Arial,sans-serif">WALL</text>`;
+ (c.cones||[]).forEach(([cx,cy])=>{s+=cone(cx,cy)});
+ const free=(x,y,w)=>!P.some(([,px,py])=>px>x-9&&px<x+w+9&&py>y-17&&py<y+9);
+ if(c.hlines)c.hlines.forEach(([hy,ht])=>{s+=`<line x1="6" y1="${hy}" x2="194" y2="${hy}" stroke="#f5c518" stroke-width="1.6" stroke-dasharray="6 4"/>`});
+ if(solved&&c.dots)c.dots.forEach(([dx,dy])=>{s+=`<circle cx="${dx}" cy="${dy}" r="3" fill="#fff" stroke="#14231b" stroke-width=".9"/>`});
+ if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>{s+=`<rect x="6" y="${y1}" width="188" height="${y2-y1}" rx="6" fill="#f5c518" fill-opacity=".18" stroke="#f5c518" stroke-width="1.5" stroke-dasharray="4 3"/>`});
+ if(c.ballXY&&c.flight)s+=`<path d="M${c.flight[0]} ${c.flight[1]} Q${(c.flight[0]+c.ballXY[0])/2+16} ${(c.flight[1]+c.ballXY[1])/2-10} ${c.ballXY[0]} ${c.ballXY[1]-9}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".85"/>`;
+ const inv=new Set(),near=(x,y,r)=>{let b=-1,d=r;P.forEach(([,px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
+ const ghosts=[];if(c.corner&&c.p[c.ct][0]==="me")inv.add(c.ct);
+ if(solved)A.forEach(a=>{const [k,x1,y1,x2,y2]=a,q=near(x1,y1,18);
+  if(q>=0&&P[q][0]!=="d")inv.add(q);
+  if(k==="pass"){const b=near(x2,y2,16);if(b>=0&&P[b][0]!=="d")inv.add(b)}
+  const col=k==="shot"?"#f5c518":"#fff";
+  if(k!=="opt")s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f5c518" stroke-opacity=".4" stroke-width="9" stroke-linecap="round"/>`;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${k==="shot"?3.2:k==="opt"?1.6:2.4}" stroke-opacity="${k==="opt"?.85:1}" ${k==="run"?'stroke-dasharray="5 4"':k==="opt"?'stroke-dasharray="1.5 3" stroke-linecap="round"':''} marker-end="url(#${id}${k})"/>`;
+  if(k==="run"){const m=near(x1,y1,18);ghosts.push([x2,y2]);s+=`<circle cx="${x2}" cy="${y2}" r="${8*_K}" fill="${m>=0?COL[P[m][0]]:"#2f6fde"}" fill-opacity=".35" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/>`}});
+ const circ=[];if(c.ballXY)circ.push([c.ballXY[0],c.ballXY[1],10]);
+ P.forEach(([t,x,y],i)=>{circ.push([x,y,_r(t)+2]);if(hb(i)){const b=_bp(c,i);circ.push([b[0],b[1],8])}});
+ ghosts.forEach(g=>circ.push([g[0],g[1],9]));
+ if(solved)A.forEach(a=>{if(a.bd)circ.push([a.bd[0],a.bd[1],8])});
+ let ylab="";
+ P.forEach(([t,x,y],i)=>{
+  if(inv.has(i))s+=`<circle cx="${x}" cy="${y}" r="${_r(t)+(t==="me"?6.5:5)}" fill="#f5c518" fill-opacity=".3" stroke="#f5c518" stroke-width="2.5"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="${_r(t)}" opacity="${solved&&!inv.has(i)&&!c.bands?.55:1}" fill="${COL[t]}" stroke="#fff" stroke-width="${t==="me"?3:1.5}"/>`;
+  if(t==="me"){
+   const r=_r(t)+2;let bq=solved&&c._pillS?c._pillS:_pillPos(c,x,y,t,solved,circ);
+   const [cx,cy,lx,ly]=bq,vx=x-cx,vy=y-cy,D=Math.hypot(vx,vy)||1,ux=vx/D,uy=vy/D,tb=1/Math.max(Math.abs(ux)/14,Math.abs(uy)/5.75),bx=cx+ux*tb,byy=cy+uy*tb,tx=x-ux*(r-1),ty=y-uy*(r-1);
+   ylab+=`<polygon points="${(bx-uy*3.5).toFixed(1)},${(byy+ux*3.5).toFixed(1)} ${(bx+uy*3.5).toFixed(1)},${(byy-ux*3.5).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}" fill="#f5c518" stroke="#14231b" stroke-width="1"/><rect class="pill" x="${lx}" y="${ly}" width="28" height="11.5" rx="5.75" fill="#f5c518" stroke="#14231b" stroke-width="1.3"/><text x="${cx}" y="${ly+8.6}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">YOU</text>`}
+  if(hb(i)){const b=_bp(c,i);s+=`<use href="#${id}ball" x="${b[0]}" y="${b[1]}"/>`}
+ });
+ s+=ylab;if(c.corner&&c._cp)s+=cornerSVG(c);if(c.ballXY)s+=`<use href="#${id}ball" x="${c.ballXY[0]}" y="${c.ballXY[1]}"/>`;let bn=0;
+ if(solved)A.forEach(a=>{if(a[0]==="opt"||!a.bd)return;bn++;const [mx,my]=a.bd;s+=`<circle class="bdg" cx="${mx}" cy="${my}" r="6.5" fill="#f5c518" stroke="#14231b" stroke-width="1.2"/><text x="${mx}" y="${my+3.3}" font-size="9" font-weight="800" fill="#14231b" text-anchor="middle">${bn}</text>`});
+  {const LB=[];(c.hlines||[]).forEach(([hy,ht])=>LB.push([ht,"#f5c518",8.5,[hy-12,hy+1,hy+13,hy-24,hy+25,hy+37,hy-36]]));if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>LB.push([t,"#fff",9,[y1-8],y2+26]));
+  const segs=[];A.forEach(a=>{if(a[0]==="opt"&&!solved)return;for(let u=0;u<=1.001;u+=.04)segs.push([a[1]+(a[3]-a[1])*u,a[2]+(a[4]-a[2])*u])});if(!c.nogoal)for(let u=60;u<=140;u+=3){segs.push([u,by],[u,by+36])}if(!c.nogoal)for(let u=by;u<=by+36;u+=3){segs.push([60,u],[140,u])}const used=[];let lab="";
+  const VB=tightVB(c).split(" ").map(Number);LB.forEach(([t,col,fs0,YS0,ymax])=>{let best=null,bs=1e9,fsB=fs0;
+   for(const fs of (ymax?[fs0,8,7.2,6.6,6]:[fs0])){if(bs<40)break;const w=t.length*fs*.62+8,h=fs+4;const YS=ymax?(()=>{const r=[];for(let y=YS0[0];y+h<=ymax-1;y+=2)r.push(y);return r})():YS0;
+   YS.forEach((y0,yi)=>{if(y0<VB[1]+2||y0+h>VB[1]+VB[3]-2||(ymax&&y0+h>ymax-1))return;for(let x=Math.max(VB[0]+4,ymax?10:0);x<=Math.min(VB[0]+VB[2]-4,ymax?190:999)-w;x+=2){const sc=Math.abs(x-VB[0])*.01+(ymax?Math.abs(y0-(YS0[0]+10))*.05:yi*.5);let s2=sc;
+    const near=(ox,oy,r)=>{const qx=Math.max(x,Math.min(x+w,ox)),qy=Math.max(y0,Math.min(y0+h,oy));return Math.hypot(ox-qx,oy-qy)<r};
+    circ.forEach(([ox,oy,r])=>{if(near(ox,oy,r+5))s2+=40});
+    segs.forEach(([ox,oy])=>{if(ox>x-2&&ox<x+w+2&&oy>y0-2&&oy<y0+h+2)s2+=6});
+    if(c._pillS){const lx=c._pillS[2],ly=c._pillS[3];if(x<lx+30&&x+w>lx-2&&y0<ly+13.5&&y0+h>ly-2)s2+=40}
+    used.forEach(([ux,uy,uw,uh])=>{if(x<ux+uw+2&&x+w>ux-2&&y0<uy+uh+2&&y0+h>uy-2)s2+=60});
+    if(s2<bs){bs=s2;best=[x,y0,w,h];fsB=fs}}})}
+   if(!best)return;used.push(best);const [x,y0,w,h]=best,fs=fsB;lab+=`<rect x="${x}" y="${y0}" width="${w}" height="${h}" rx="3" fill="#14231b" fill-opacity=".72"/><text x="${x+4}" y="${y0+h-4}" font-size="${fs}" font-weight="800" fill="${col}">${t}</text>`});
+  s+=lab}
+ return s+`</svg>`;
+}
+
+const PACK="U14+";
+const SECS={A:["Attack","#f08a1c","#14231b"],D:["Defence","#7b4fd1","#fff"],F:["Formations 11v11","#d6489a","#fff"],T:["Technique","#8fb520","#14231b"],K:["Goalkeeper","#14a38b","#14231b"],G:["Small-sided games","#3c9be0","#14231b"],P:["Positions","#b5651d","#fff"]};
+const SC={},NAMES={};for(const k in SECS){SC[k]=[SECS[k][1],SECS[k][2]];NAMES[k]=SECS[k][0]}
+const fixS=s=>typeof s==="string"?s.replace(/(\d) v (\d)/g,"$1v$2"):s;
+function O(i,s,ov){
+ const o=JSON.parse(JSON.stringify(OLDD.C[i]));o.ci=+OLDD.CI[i];o.steps=OLDD.STEPS[i];o.s=s;delete o.best;Object.assign(o,ov||{});
+ for(const k of ["n","title","sit","why","tip","steps"])o[k]=fixS(o[k]);
+ o.opts=o.opts.map(fixS);o.nots=o.nots.map(x=>fixS(x.replace(/^[ABC]: /,"")));return o}
+const Q=(s,n,title,sit,p,ball,arrows,opts,ci,nots,why,tip,steps,x)=>({s,n,title,sit,p,ball,arrows,opts,ci,nots,why,tip,steps,...x});
+const G=(who,n,setup,play,score,easier,harder,look,tip,d)=>({s:"G",ssg:1,who,n,title:n,setup,play,score,easier,harder,look,tip,nogoal:true,...d});
+const GK=["a",100,226];
+const D4=[["a",30,196],["a",75,202],["a",125,202],["a",170,196]];
+const B3=(a,b,c)=>[[172,214,"1 "+a],[118,166,"2 "+b],[64,112,"3 "+c]];
+const FM=(n,title,sit,pl,bands,opts,ci,nots,why,tip,steps)=>Q("F",n,title,sit,pl,-1,[],opts,ci,nots,why,tip,steps,{bands});
+const CARDS=[{"s":"A","n":"Beat the offside trap","title":"Their defence steps up as a line","sit":"You are the striker, level with the last defender.","p":[["me",100,106],["a",100,172],["d",62,100],["d",100,100],["d",138,100],["d",100,14]],"ball":1,"arrows":[["run",100,102,100,58],["pass",100,166,100,64]],"opts":["Stay level with the line, and go as soon as their defender steps up","Stay level with the line, and go as the pass is played (or drop off and come onto the ball)","Stand just behind the line and let the pass come to your feet"],"ci":1,"nots":["Their defender stepping up is the trap. If you go before the pass is played, you are offside.","Behind the line you are onside, but you give up the chance to get in behind. Time your run."],"why":"Watch the ball carrier and stay level with the last defender. Go the moment the pass is played. If you can’t time it, drop off and come onto the ball.","tip":"Time your run to the pass, not to the defenders.","steps":"Stay level with the last defender|Go as the pass is played|Receive in behind the line","hlines":[[100,"Offside line"]],"ans":"B"},{"s":"D","n":"Use the touchline","title":"Use the touchline as an extra defender","sit":"The winger is running down the wing with the ball.","p":[["me",120,160],["d",150,120],["a",60,176]],"ball":1,"arrows":[["run",120,154,142,134]],"opts":["Show them inside, so the touchline cannot help them","Show them towards the touchline, so they have less space and fewer passing options","Show them towards the touchline, but stay well off so they cannot beat you"],"ci":1,"nots":["Showing them inside takes them towards the goal and the crowd. Use the touchline as an extra defender.","If you stay far off, they have time and space to cross or dribble. Stay close."],"why":"The touchline limits where they can go. Get goal-side and show them outside, then press when they run out of space.","tip":"Take away the inside. Make the touchline work for you.","steps":"Get goal-side and inside them|Show them towards the touchline|Press when they run out of space","g":"bottom","ans":"A"},{"s":"F","n":"4-3-3","title":"What is a 4-3-3 used for?","sit":"Three midfielders and three forwards.","p":[["a",100,226],["a",30,196],["a",75,202],["a",125,202],["a",170,196],["a",55,154],["a",100,158],["a",145,154],["a",40,100],["a",100,92],["a",160,100]],"ball":-1,"arrows":[],"opts":["Keeping possession and pressing high, with wide forwards stretching the defence","A balanced shape, where two banks of four are hard to break down","Protecting the back four with one holding midfielder and four midfielders"],"ci":0,"nots":["That describes a 4-4-2. A 4-3-3 has three midfielders and three forwards.","That is a 4-1-4-1. A 4-3-3 has three forwards, not one striker."],"why":"The 4-3-3 is attacking. Wide forwards stretch the defence and the midfield three controls the game. Full-backs must help cover the wide spaces.","tip":"Stretch them wide and win the middle.","steps":"Four defenders hold the back|Three midfielders control the game|Three forwards press and stretch","bands":[[172,214,"1 Defence: 4"],[118,166,"2 Midfield: 3"],[64,112,"3 Attack: 3"]],"ans":"A"},{"s":"T","n":"Half-turn","title":"Receive on the half-turn","sit":"A defender is a few steps behind you.","p":[["me",100,130],["a",60,192],["d",116,172],["a",150,92]],"ball":1,"arrows":[["pass",64,188,94,138],["run",100,124,122,100]],"opts":["Receive on the half-turn, but stand flat-footed so you are balanced","Receive on the half-turn, body angled so you can see the pitch and play forward","Receive facing the passer, then turn after your first touch"],"ci":1,"nots":["Flat-footed makes you slow to turn. Stay light on your toes.","Turning after your first touch costs a second, and the defender is already on you."],"why":"On the half-turn, your hips and shoulders are angled side-on, with your front shoulder pointing up the pitch, so you can see the ball and the pitch. Your first touch can go forward. Square on, your shoulders face the passer and your body is closed to the game.","tip":"Open up and be ready to play forward.","steps":"Open your hips and shoulders before the pass arrives|Receive on the half-turn, front shoulder up the pitch|Take your first touch forward","ans":"B"},{"s":"K","n":"Sweeper keeper","title":"How high should the keeper stand?","sit":"Your team plays with a high defensive line.","p":[["me",100,200],["d",108,150],["a",60,170]],"ball":-1,"arrows":[["run",100,196,100,182]],"opts":["Stay on the edge of your box, close to your goal, ready for crosses and shots only","Stay off your line, close to the defence, ready to sweep up through balls, but ready to recover","Stay as high as the defence, level with the halfway line, ready for every ball"],"ci":1,"nots":["With a high line, the space behind it is bigger than the box. Stay close enough to sweep up.","That is too far from goal. A shot or a lob over your head is a goal."],"why":"A sweeper keeper stands higher so the keeper can clear through balls, but must watch for lobs and be ready to get back.","tip":"Stand off your line, but stay ready to recover.","steps":"Read the line|Stand higher than the goal line|Sweep up or recover quickly","g":"bottom","ans":"C"}];
+function makeFaces(c,i,foot,hint){
+ c.p=c.p||[];c.arrows=c.arrows||[];c.g=c.g||"top";
+ const hd=t=>`<div class="hd"><span class="tag">${t}</span><span class="agew"><span class="age">${PACK}</span></span></div>`;
+ const lis=t=>(t||"").split("|").filter(Boolean).map(x=>`<li>${x}</li>`).join("");
+ if(c.ssg){
+  return [`<div class="face front">${hd("Game: "+c.who)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit"><b>Set up:</b> ${c.setup}</p><p class="gh">How to play</p><ol class="steps">${lis(c.play)}</ol><p class="hint">${hint}</p>${foot}</div>`,
+   `<div class="face back">${hd("Game: "+c.who)}<h2>${c.title}: the rules</h2>${pitch(c,true,"b"+i)}<p class="why"><b>Score:</b> ${c.score}</p><p class="why"><b>Easier:</b> ${c.easier}</p><p class="why"><b>Harder:</b> ${c.harder}</p><p class="why"><b>Look for:</b> ${c.look}</p><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+ }
+ const L=["A","B","C"],T="ABC".indexOf(c.ans),co=[c.opts[c.ci],...c.opts.filter((_,j)=>j!==c.ci)],arr=[];let w=1;
+ for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
+ const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
+ return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
+  `<div class="face back">${hd(c.n+": answer")}<p class="ans">Best choice: <span>${L[T]}</span></p>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+}
+CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
+{CARDS.forEach(c=>{if(!/throw-in/i.test(c.n)||c.art||!c.p||c.corner)return;const ix=typeof c.ball==="number"&&c.ball>=0?c.ball:c.p.findIndex(q=>q[0]==="me");if(ix<0)return;c.corner="T";c.thr=c.p[ix][1]>100?"R":"L";c.ct=ix;c.ball=-1;c.ballXY=[0,c.p[ix][2]]})}
+{CARDS.forEach(c=>{if(!/corner/i.test(c.n)||c.corner||c.art||!c.p)return;const ix=c.p.findIndex(q=>q[1]>=186&&(q[2]<=14||q[2]>=226)&&(q[0]==="me"||q[0]==="d"));if(ix<0)return;const bot=c.p[ix][2]>100,cx=209.5,cy=bot?237:3,sy=bot?-1:1,sx=-1,old=[c.p[ix][1],c.p[ix][2]];c.corner="R";c.g=bot?"bottom":"top";c.ct=ix;c.p=c.p.map(q=>q.slice());c.p[ix][1]=cx+sx*27;c.p[ix][2]=cy+sy*27;c._cp=[cx,cy];c.ballXY=[cx+sx*8.5,cy+sy*8.5];c.ball=-1;c.arrows=(c.arrows||[]).map(a=>{const r=a.slice();if(Math.hypot(r[1]-old[0],r[2]-old[1])<24){const dx=r[3]-c.ballXY[0],dy=r[4]-c.ballXY[1],L=Math.hypot(dx,dy)||1;r[1]=c.ballXY[0]+dx/L*7;r[2]=c.ballXY[1]+dy/L*7}else if(Math.hypot(r[1]-old[0],r[2]-old[1])<30){}return r});c.nogc=1})}
+const cornerSVG=c=>{const [cx,cy]=c._cp,sx=-1,sy=c.g==="bottom"?-1:1;return `<path d="M${cx+sx*17} ${cy} A17 17 0 0 ${sx*sy>0?1:0} ${cx} ${cy+sy*17}" fill="none" stroke="#fff" stroke-width="1.8"/><line x1="${cx-2}" y1="${cy+sy*2}" x2="${cx-2}" y2="${cy+sy*15}" stroke="#fff" stroke-width="1.6"/><polygon points="${cx-2},${cy+sy*15} ${cx-2},${cy+sy*8} ${cx-11},${cy+sy*11.5}" fill="#f5c518" stroke="#14231b" stroke-width=".8"/><circle cx="${cx-2}" cy="${cy+sy*2}" r="2.2" fill="#f5c518" stroke="#14231b" stroke-width="1"/>`};
+
+return {CARDS,makeFaces,NAMES,SC,FOOT,LOGO}})();
+
+const PACKS=[
+ {id:"f",name:"Foundation",age:"U5–9",col:"var(--c-f)",blurb:"The basics: kicking, first touch, 1v1s, defending and finding space.",mod:PF},
+ {id:"i",name:"Intermediate",age:"U10–13",col:"var(--c-i)",blurb:"Attack, defence, 9v9 shape, technique, goalkeeping and positions.",mod:PI},
+ {id:"a",name:"Advanced",age:"U14+",col:"var(--c-a)",blurb:"Reading the game: pressing, defensive lines, 11v11 shape and positions.",mod:PA}
+];
+PACKS.forEach(p=>{p.qs=p.mod.CARDS.filter(c=>c.opts&&!c.ssg)});
+const app=document.getElementById("app");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const best=p=>store.get("mm-sampler-best-"+p.id);
+let S={};
+function secKeys(p){return Object.keys(p.mod.NAMES).filter(k=>p.qs.some(c=>c.s===k))}
+
+let TAB="quiz",TI=null;const tabs=()=>"",bindTabs=()=>{};
+const _tabs=()=>`<div class="tabs" role="tablist" aria-label="Quiz or drills"><button role="tab" aria-selected="${TAB==="quiz"}" data-t="quiz">Quiz</button><button role="tab" aria-selected="${TAB==="drills"}" data-t="drills">Drills</button></div>`;
+const _bindTabs=()=>app.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{TAB=b.dataset.t;TAB==="quiz"?home():drills()}));
+function home(){
+ clearInterval(TI);TAB="quiz";S={};
+ app.innerHTML=`<div class="home">
+  <div style="display:grid;gap:10px"><p class="eyebrow">Free sampler quiz</p><h1>Try 5 cards <em>from each pack</em></h1>
+  <p class="lead">Pick an age pack. Read the moment, choose A, B or C, then the card flips to show the best option and why. Every option is plausible, so think about what works best right now.</p></div>
+  <div class="packs">${PACKS.map((p,i)=>{const b=best(p);return `<button class="pack" data-i="${i}" style="--pc:${p.col}"><span class="age">${p.age}</span><span class="nm">${p.name}</span><p>${p.blurb}</p><span class="meta"><span>${p.qs.length} cards</span><span>${b?`Best <b>${b.pct}%</b>`:"Not played yet"}</span></span></button>`}).join("")}</div>
+  <div class="more"><b>Want more moments?</b> Full card packs are coming soon, with dozens of moments for every age group.</div></div>`;
+ app.querySelectorAll(".pack").forEach(b=>b.addEventListener("click",()=>play(PACKS[+b.dataset.i])));window.scrollTo(0,0);
+}
+
+function play(p){start(p,shuffle(p.qs),{secs:new Set(secKeys(p)),len:0})}
+
+function start(p,list,cfg){S={p,cfg,q:list,i:0,pts:0,ok:0,streak:0,top:0,log:[],answered:false,confirmQuit:false};quiz()}
+
+function quiz(){
+ const {p,q}=S,tot=q.length;
+ app.innerHTML=`<div class="qwrap">
+  <div class="board"><button class="q" id="quit">Quit</button>
+   <div class="cell"><span>Card</span><b id="bc"></b></div><div class="cell"><span>Points</span><b id="bp"></b></div><div class="cell"><span>Streak</span><b id="bs"></b></div></div>
+  <div class="prog" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="${tot}"><i id="pg"></i></div>
+  <div class="fb" id="fb" aria-live="polite"></div><div id="stage"></div>
+  <div class="bar"><button class="go" id="next" hidden></button></div></div>`;
+ app.querySelector("#quit").addEventListener("click",e=>{if(!S.confirmQuit){S.confirmQuit=true;e.target.textContent="Quit?";setTimeout(()=>{S.confirmQuit=false;if(e.target.isConnected)e.target.textContent="Quit"},2500)}else home()});
+ app.querySelector("#next").addEventListener("click",next);
+ card();
+}
+function board(){
+ app.querySelector("#bc").textContent=(S.i+1)+"/"+S.q.length;
+ app.querySelector("#bp").textContent=S.pts;
+ app.querySelector("#bs").textContent=S.streak;
+ const pr=app.querySelector(".prog");pr.setAttribute("aria-valuenow",S.i+(S.answered?1:0));
+ app.querySelector("#pg").style.width=((S.i+(S.answered?1:0))/S.q.length*100)+"%";
+}
+function card(){
+ clearTimeout(S.t);S.answered=false;
+ const {p,q,i}=S,c=q[i],m=p.mod;
+ const [f,b]=m.makeFaces(c,i,m.FOOT,"Tap A, B or C");
+ const stage=app.querySelector("#stage");
+ stage.innerHTML=`<div class="qcard" style="--acc:${m.SC[c.s][0]};--acct:${m.SC[c.s][1]}"><div class="inner">${f}${b}</div></div>`;
+ const qc=stage.querySelector(".qcard"),lis=[...qc.querySelectorAll(".front .opts li")];
+ lis.forEach((li,j)=>{li.tabIndex=0;li.setAttribute("role","button");li.setAttribute("aria-label","Answer "+"ABC"[j]+": "+li.textContent.slice(1));
+  li.addEventListener("click",()=>answer(c,j,lis,qc));li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();answer(c,j,lis,qc)}})});
+ const nx=app.querySelector("#next");nx.hidden=true;
+ const fb=app.querySelector("#fb");fb.className="fb";fb.innerHTML="";
+ board();window.scrollTo(0,0);
+}
+function answer(c,j,lis,qc){
+ if(S.answered)return;S.answered=true;
+ const T="ABC".indexOf(c.ans),ok=j===T;
+ let gain=0;
+ if(ok){S.ok++;S.streak++;S.top=Math.max(S.top,S.streak);gain=10+(S.streak>1?Math.min(S.streak-1,5)*2:0);S.pts+=gain}else S.streak=0;
+ S.log.push({c,ok});
+ lis.forEach((li,k)=>{li.parentNode.classList.add("done");li.removeAttribute("tabindex");const b=li.querySelector("b");
+  if(k===T){li.classList.add("right");b.textContent="✓"}else if(k===j){li.classList.add("wrong");b.textContent="✕"}else li.classList.add("dim")});
+ const fb=app.querySelector("#fb");
+ fb.className="fb "+(ok?"ok":"no");
+ fb.innerHTML=ok?`Correct! +${gain} points${S.streak>1?` · streak of ${S.streak}`:""}<small>Tap the card to turn it back over.</small>`:`Not this time. The best choice is ${c.ans}.<small>Tap the card to turn it back over.</small>`;
+ const nx=app.querySelector("#next");nx.hidden=false;nx.textContent=S.i+1<S.q.length?"Next card":"See results";
+ board();
+ S.t=setTimeout(()=>{qc.classList.add("flipped");window.scrollTo({top:0,behavior:"smooth"})},850);
+ qc.tabIndex=0;qc.setAttribute("aria-label","Card. Tap to turn over.");
+ qc.addEventListener("click",e=>{clearTimeout(S.t);qc.classList.toggle("flipped")});
+ qc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(S.t);qc.classList.toggle("flipped")}});
+}
+function next(){clearTimeout(S.t);if(S.i+1<S.q.length){S.i++;card()}else results()}
+
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 15,9 22,9.7 16.8,14.4 18.3,21.4 12,17.8 5.7,21.4 7.2,14.4 2,9.7 9,9" fill="${on?"#f5c518":"none"}" stroke="${on?"#f5c518":"#4a7660"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function results(){
+ const {p,log}=S,tot=log.length,pct=Math.round(S.ok/tot*100);
+ const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+ const verdict=pct===100?"Perfect round":pct>=90?"Top of the table":pct>=70?"Strong performance":pct>=50?"Good start":"Keep practising";
+ const prev=best(p);let isNew=false;
+ if(tot>=3&&(!prev||pct>prev.pct)){isNew=!!prev;store.set("mm-sampler-best-"+p.id,{pct,ok:S.ok,tot,pts:S.pts})}
+ const by={};log.forEach(({c,ok})=>{const o=by[c.s]=by[c.s]||{ok:0,n:0};o.n++;if(ok)o.ok++});
+ const missed=log.filter(l=>!l.ok).map(l=>l.c);
+ app.innerHTML=`<div class="res">
+  <div style="display:grid;gap:10px"><p class="eyebrow">Full time · ${p.name} ${p.age}</p>
+   <div class="stars" role="img" aria-label="${stars} out of 3 stars">${[0,1,2].map(k=>star(k<stars)).join("")}</div>
+   <div class="big">${S.ok}<span>/ ${tot}</span></div><p class="verdict">${verdict}</p>
+   ${isNew?`<span class="newbest">New best for this pack</span>`:prev?`<p class="eyebrow">Best so far ${prev.pct}%</p>`:""}</div>
+  <dl class="stats"><div><dt>Points</dt><dd>${S.pts}</dd></div><div><dt>Accuracy</dt><dd>${pct}%</dd></div><div><dt>Best streak</dt><dd>${S.top}</dd></div></dl>
+  <div><h3>By section</h3><div class="rows">${Object.keys(by).map(k=>{const o=by[k];return `<div class="row" style="--sc:${p.mod.SC[k][0]}"><span>${p.mod.NAMES[k]}</span><span class="n">${o.ok}/${o.n}</span><div class="track"><i style="width:${o.ok/o.n*100}%"></i></div></div>`}).join("")}</div></div>
+  <div><h3>${missed.length?`Cards to revisit (${missed.length})`:"Cards to revisit"}</h3>${missed.length?`<div class="miss">${missed.map((c,k)=>`<button data-k="${k}"><span>${c.n}</span><em>See answer</em></button>`).join("")}</div>`:`<p class="lead" style="margin-top:10px">No missed cards. Every answer was right.</p>`}</div>
+  <div class="acts">${missed.length?`<button class="go" id="rm">Replay missed cards (${missed.length})</button>`:""}<button class="go ${missed.length?"alt":""}" id="again">Play again</button><button class="go alt" id="hm">Try another pack</button></div>
+  <div class="more"><b>That's the free sampler.</b> Full card packs are coming soon, with dozens more moments for every age group.</div></div>`;
+ app.querySelectorAll(".miss button").forEach(b=>b.addEventListener("click",()=>review(missed[+b.dataset.k])));
+ const rm=app.querySelector("#rm");if(rm)rm.addEventListener("click",()=>start(p,shuffle(missed),S.cfg));
+ app.querySelector("#again").addEventListener("click",()=>{const cfg=S.cfg,pool=shuffle(p.qs.filter(c=>cfg.secs.has(c.s)));start(p,cfg.len?pool.slice(0,cfg.len):pool,cfg)});
+ app.querySelector("#hm").addEventListener("click",home);
+ window.scrollTo(0,0);
+}
+function review(c){
+ const m=S.p.mod,[f,b]=m.makeFaces(c,900+Math.floor(Math.random()*90),m.FOOT,"");
+ const o=document.createElement("div");o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-label","Answer: "+c.n);
+ o.innerHTML=`<div class="in"><div class="qcard" style="--acc:${m.SC[c.s][0]};--acct:${m.SC[c.s][1]}">${b}</div><button class="go" id="cl">Close</button></div>`;
+ document.body.appendChild(o);const close=()=>{o.remove();document.removeEventListener("keydown",esc)};
+ const esc=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc);
+ o.querySelector("#cl").addEventListener("click",close);o.querySelector("#cl").focus({preventScroll:true});
+}
+
+home();
+</script>
+</body>
+</html>
