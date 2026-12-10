@@ -893,7 +893,7 @@ function home(){
   <div style="display:grid;gap:10px"><p class="eyebrow">Free sampler quiz</p><h1>Try 5 cards <em>from each pack</em></h1>
   <p class="lead">Pick an age pack. Read the moment, choose A, B or C, then the card flips to show the best option and why. Every option is plausible, so think about what works best right now.</p></div>
   <div class="packs">${PACKS.map((p,i)=>{const b=best(p);return `<button class="pack" data-i="${i}" style="--pc:${p.col}"><span class="age">${p.age}</span><span class="nm">${p.name}</span><p>${p.blurb}</p><span class="meta"><span>${p.qs.length} cards</span><span>${b?`Best <b>${b.pct}%</b>`:"Not played yet"}</span></span></button>`}).join("")}</div>
-  <div class="more"><b>Want more moments?</b> Full card packs are coming soon, with dozens of moments for every age group.</div></div>`;
+  <div class="more"><b>Want more moments?</b> Printed box sets are coming soon, with dozens of moments for every age group.</div></div>`;
  app.querySelectorAll(".pack").forEach(b=>b.addEventListener("click",()=>play(PACKS[+b.dataset.i])));window.scrollTo(0,0);
 }
 
@@ -978,7 +978,7 @@ function results(){
   <div><h3>By section</h3><div class="rows">${Object.keys(by).map(k=>{const o=by[k];return `<div class="row" style="--sc:${p.mod.SC[k][0]}"><span>${p.mod.NAMES[k]}</span><span class="n">${o.ok}/${o.n}</span><div class="track"><i style="width:${o.ok/o.n*100}%"></i></div></div>`}).join("")}</div></div>
   <div><h3>${missed.length?`Cards to revisit (${missed.length})`:"Cards to revisit"}</h3>${missed.length?`<div class="miss">${missed.map((c,k)=>`<button data-k="${k}"><span>${c.n}</span><em>See answer</em></button>`).join("")}</div>`:`<p class="lead" style="margin-top:10px">No missed cards. Every answer was right.</p>`}</div>
   <div class="acts">${missed.length?`<button class="go" id="rm">Replay missed cards (${missed.length})</button>`:""}<button class="go ${missed.length?"alt":""}" id="again">Play again</button><button class="go alt" id="hm">Try another pack</button></div>
-  <div class="more"><b>That's the free sampler.</b> Full card packs are coming soon, with dozens more moments for every age group.</div></div>`;
+  <div class="more"><b>That's the free sampler.</b> Printed box sets are coming soon, with dozens more moments for every age group.</div></div>`;
  app.querySelectorAll(".miss button").forEach(b=>b.addEventListener("click",()=>review(missed[+b.dataset.k])));
  const rm=app.querySelector("#rm");if(rm)rm.addEventListener("click",()=>start(p,shuffle(missed),S.cfg));
  app.querySelector("#again").addEventListener("click",()=>{const cfg=S.cfg,pool=shuffle(p.qs.filter(c=>cfg.secs.has(c.s)));start(p,cfg.len?pool.slice(0,cfg.len):pool,cfg)});
