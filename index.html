@@ -152,5 +152,12 @@
   <nav aria-label="Footer"><a href="quiz/">Free quiz</a><a href="privacy/">Privacy policy</a></nav>
   <div>© 2026 Match Moments™. All rights reserved. Match Moments is an independent coaching resource and is not affiliated with any club, league or governing body.</div>
 </div></footer>
+<script>
+(()=>{const d=document.querySelector(".deck");if(!d)return;let touch=false;
+ d.addEventListener("pointerdown",e=>{touch=e.pointerType!=="mouse"});
+ d.addEventListener("click",()=>{const spread=d.classList.contains("open")||(!touch&&d.matches(":hover")&&!d.classList.contains("shut"));
+  d.classList.toggle("open",!spread);d.classList.toggle("shut",spread)});
+ d.addEventListener("mouseleave",()=>d.classList.remove("open","shut"))})();
+</script>
 </body>
 </html>
