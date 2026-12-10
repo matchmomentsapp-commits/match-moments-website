@@ -182,8 +182,6 @@ h1 em{font-style:normal;color:var(--gold)}
 .nav a{color:var(--soft);text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:99px}
 .nav a:hover,.nav a[aria-current="page"]{color:var(--chalk);background:var(--turf-2)}
 .top a:focus-visible,footer a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-.nav a{white-space:nowrap}@media (max-width:360px){.top .logo{font-size:17px;gap:8px}.top .logo svg{width:30px;height:30px}.nav a{padding:8px 10px;font-size:14px}}
-@media (max-width:560px){.top .wrap{flex-wrap:nowrap}.top .logo span{white-space:nowrap}}
 .more{background:var(--turf);border:2px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:14px 16px;font-size:15px;color:#cfe0d5}
 .more b{color:var(--chalk)}
 footer{border-top:1px solid var(--line);padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));color:var(--soft);font-size:14px;line-height:1.6}
@@ -191,6 +189,12 @@ footer .wrap{display:grid;gap:10px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap}
 footer nav a{color:var(--chalk);font-weight:700;text-decoration:none}
 footer nav a:hover{text-decoration:underline}
+body.playing .top{display:none}
+body.playing #app{padding-top:max(12px,env(safe-area-inset-top,0px))}
+.fb:empty{display:none}
+svg.pitch{margin-inline:auto}
+.nav a{white-space:nowrap}@media (max-width:360px){.top .logo{font-size:17px;gap:8px}.top .logo svg{width:30px;height:30px}.nav a{padding:8px 10px;font-size:14px}}
+@media (max-width:560px){.top .wrap{flex-wrap:nowrap}.top .logo span{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -883,6 +887,7 @@ let TAB="quiz",TI=null;const tabs=()=>"",bindTabs=()=>{};
 const _tabs=()=>`<div class="tabs" role="tablist" aria-label="Quiz or drills"><button role="tab" aria-selected="${TAB==="quiz"}" data-t="quiz">Quiz</button><button role="tab" aria-selected="${TAB==="drills"}" data-t="drills">Drills</button></div>`;
 const _bindTabs=()=>app.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{TAB=b.dataset.t;TAB==="quiz"?home():drills()}));
 function home(){
+ document.body.classList.remove("playing");
  clearInterval(TI);TAB="quiz";S={};
  app.innerHTML=`<div class="home">
   <div style="display:grid;gap:10px"><p class="eyebrow">Free sampler quiz</p><h1>Try 5 cards <em>from each pack</em></h1>
@@ -897,6 +902,7 @@ function play(p){start(p,shuffle(p.qs),{secs:new Set(secKeys(p)),len:0})}
 function start(p,list,cfg){S={p,cfg,q:list,i:0,pts:0,ok:0,streak:0,top:0,log:[],answered:false,confirmQuit:false};quiz()}
 
 function quiz(){
+ document.body.classList.add("playing");
  const {p,q}=S,tot=q.length;
  app.innerHTML=`<div class="qwrap">
   <div class="board"><button class="q" id="quit">Quit</button>
@@ -926,8 +932,12 @@ function card(){
   li.addEventListener("click",()=>answer(c,j,lis,qc));li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();answer(c,j,lis,qc)}})});
  const nx=app.querySelector("#next");nx.hidden=true;
  const fb=app.querySelector("#fb");fb.className="fb";fb.innerHTML="";
- board();window.scrollTo(0,0);
+ board();window.scrollTo(0,0);fit();
 }
+function fit(){const f=app.querySelector(".qcard .front"),sv=f&&f.querySelector("svg.pitch"),o=f&&f.querySelector(".opts");if(!sv||!o||S.answered)return;
+ sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-innerHeight;
+ if(need>0){const h=Math.max(r.height*.55,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
+addEventListener("resize",()=>{clearTimeout(window._ft);window._ft=setTimeout(fit,150)});
 function answer(c,j,lis,qc){
  if(S.answered)return;S.answered=true;
  const T="ABC".indexOf(c.ans),ok=j===T;
@@ -950,6 +960,7 @@ function next(){clearTimeout(S.t);if(S.i+1<S.q.length){S.i++;card()}else results
 
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 15,9 22,9.7 16.8,14.4 18.3,21.4 12,17.8 5.7,21.4 7.2,14.4 2,9.7 9,9" fill="${on?"#f5c518":"none"}" stroke="${on?"#f5c518":"#4a7660"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function results(){
+ document.body.classList.remove("playing");
  const {p,log}=S,tot=log.length,pct=Math.round(S.ok/tot*100);
  const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
  const verdict=pct===100?"Perfect round":pct>=90?"Top of the table":pct>=70?"Strong performance":pct>=50?"Good start":"Keep practising";
