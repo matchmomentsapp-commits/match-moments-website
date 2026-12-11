@@ -188,6 +188,18 @@ footer .wrap{display:grid;gap:10px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap}
 footer nav a{color:var(--chalk);font-weight:700;text-decoration:none}
 footer nav a:hover{text-decoration:underline}
+.goal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:6px;pointer-events:none;background:rgba(10,20,15,.86);animation:gfade 1.7s ease forwards}
+.goal svg{width:min(62vw,260px);overflow:visible}
+.goal .gf{fill:#1d4a35}
+.goal .gb{transform:translate(30px,190px) scale(1.6);animation:gball .65s cubic-bezier(.25,.6,.35,1) forwards}
+.goal .gn{transform-origin:150px 40px;animation:gnet .5s ease .5s}
+.goal b{font-size:clamp(48px,15vw,84px);max-width:94vw;text-align:center;font-weight:900;line-height:1;letter-spacing:-.02em;text-transform:uppercase;color:var(--gold);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink),0 10px 24px rgba(0,0,0,.5);transform:scale(0);animation:gpop .45s cubic-bezier(.2,1.6,.4,1) .45s forwards}
+@media (max-width:520px){.goal b.long{font-size:11.5vw}}
+@keyframes gball{to{transform:translate(160px,44px) scale(.8)}}
+@keyframes gnet{40%{transform:scale(1.06,1.1) translate(2px,-2px)}100%{transform:none}}
+@keyframes gpop{to{transform:scale(1) rotate(-4deg)}}
+@keyframes gfade{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.goal .gb{animation:none;transform:translate(160px,44px) scale(.8)}.goal .gn{animation:none}.goal b{animation:none;transform:rotate(-4deg)}}
 body.playing .top{display:none}
 body.playing #app{padding-top:max(12px,env(safe-area-inset-top,0px))}
 .fb:empty{display:none}
@@ -950,13 +962,17 @@ function answer(c,j,lis,qc){
  fb.innerHTML=ok?`Correct! +${gain} points${S.streak>1?` · streak of ${S.streak}`:""}<small>Tap the card to turn it back over.</small>`:`Not this time. The best choice is ${c.ans}.<small>Tap the card to turn it back over.</small>`;
  const nx=app.querySelector("#next");nx.hidden=false;nx.textContent=S.i+1<S.q.length?"Next card":"See results";
  board();
- S.t=setTimeout(()=>{qc.classList.add("flipped");window.scrollTo({top:0,behavior:"smooth"})},850);
+ if(ok)goal(S.streak===3?"Hat-trick!":"Goal!");
+ S.t=setTimeout(()=>{qc.classList.add("flipped");window.scrollTo({top:0,behavior:"smooth"})},ok?1700:850);
  qc.tabIndex=0;qc.setAttribute("aria-label","Card. Tap to turn over.");
  const toTop=()=>{if(qc.classList.contains("flipped"))window.scrollTo({top:0,behavior:"smooth"})};
  qc.addEventListener("click",e=>{clearTimeout(S.t);qc.classList.toggle("flipped");toTop()});
  qc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(S.t);qc.classList.toggle("flipped");toTop()}});
 }
-function next(){clearTimeout(S.t);if(S.i+1<S.q.length){S.i++;card()}else results()}
+function goal(t){document.querySelectorAll(".goal").forEach(g=>g.remove());const g=document.createElement("div");g.className="goal";g.setAttribute("aria-hidden","true");
+ g.innerHTML='<svg viewBox="0 0 220 130"><defs><pattern id="gnet" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#fff" stroke-width=".8" opacity=".55"/></pattern></defs><rect class="gf" x="22" y="18" width="176" height="90"/><g class="gn"><rect x="22" y="18" width="176" height="90" fill="url(#gnet)"/></g><path d="M18 108V14h184v94" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><line x1="4" y1="110" x2="216" y2="110" stroke="#fff" stroke-width="3" opacity=".7"/><g class="gb"><circle r="11" fill="#fff" stroke="#14231b" stroke-width="1.6"/><polygon points="0,-4 3.8,-1.2 2.4,3.2 -2.4,3.2 -3.8,-1.2" fill="#14231b"/><path d="M0 -4V-10M3.8 -1.2L9.6 -3.1M2.4 3.2L5.8 8.6M-2.4 3.2L-5.8 8.6M-3.8 -1.2L-9.6 -3.1" stroke="#14231b" stroke-width="1.4"/></g></svg><b'+(t.length>6?' class="long"':'')+'>'+t+'</b>';
+ document.body.appendChild(g);setTimeout(()=>g.remove(),1700)}
+function next(){document.querySelectorAll(".goal").forEach(g=>g.remove());clearTimeout(S.t);if(S.i+1<S.q.length){S.i++;card()}else results()}
 
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 15,9 22,9.7 16.8,14.4 18.3,21.4 12,17.8 5.7,21.4 7.2,14.4 2,9.7 9,9" fill="${on?"#f5c518":"none"}" stroke="${on?"#f5c518":"#4a7660"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function results(){
