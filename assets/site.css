@@ -192,3 +192,12 @@ footer nav a:hover{text-decoration:underline}
 .btn.dark{background:var(--ink);color:var(--gold);margin-top:26px}
 .hero .ctas{margin-top:26px}
 .deck{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+/* principles of play */
+.pp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pp>div{background:var(--turf);border:2px solid var(--line);border-top:6px solid var(--gold);border-radius:18px;padding:24px}
+.pp h3{margin:0;font-size:22px;font-weight:800}
+.pp .pg{margin:4px 0 16px;color:var(--soft);font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.pp dl{margin:0;display:grid;gap:14px}
+.pp dt{font-weight:800;color:var(--gold)}
+.pp dd{margin:2px 0 0;color:#cfe0d5;font-size:16px;line-height:1.5}
+@media (max-width:960px){.pp{grid-template-columns:minmax(0,1fr)}}
