@@ -999,7 +999,7 @@ function answer(c,j,lis,qc){
  const nx=app.querySelector("#next");nx.hidden=false;nx.textContent=S.i+1<S.q.length?"Next card":"See results";
  board();
  const top=()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
- const turn=f=>{qc.classList.toggle("flipped",f);clearTimeout(S.at);if(qc.classList.contains("flipped")){top();setTimeout(top,60);setTimeout(top,350);S.at=setTimeout(()=>playAns(qc),520)}else stopAns(qc)};
+ const turn=f=>{qc.classList.toggle("flipped",f);clearTimeout(S.at);if(qc.classList.contains("flipped")){top();setTimeout(top,60);setTimeout(top,350);playAns(qc,1300)}else stopAns(qc)};
  if(ok)goal(S.streak===3?"Hat-trick!":"Goal!");else saved();
  S.t=setTimeout(()=>turn(true),ok?1700:1350);
  qc.tabIndex=0;qc.setAttribute("aria-label","Card. Tap to turn over.");
@@ -1009,11 +1009,15 @@ function answer(c,j,lis,qc){
 /* Answer-card play animation (sampler prototype).
    Works from the finished answer diagram itself: arrows are <line marker-end="url(#…pass|run|shot|opt)">
    in step order, each non-option arrow has a glow line just before it, a run has its dashed "ghost"
-   circle just after it, and step badges are circle.bdg + text. Nothing in the card data changes. */
-const ANIM={gen:0,raf:0};
-function stopAns(qc){ANIM.gen++;cancelAnimationFrame(ANIM.raf);
+   circle just after it, and step badges are circle.bdg + text. Nothing in the card data changes.
+   Timing: playAns(qc, delay) hides the play at once (so the finished picture never flashes), waits
+   `delay` ms, then plays it. Move time grows with distance. A run that follows a run starts when the
+   first is half done (team movement); passes and shots wait for the play before them. A pass to the
+   spot where a run ends plays together with that run (through ball). */
+const ANIM={gen:0,raf:new Set()};
+function stopAns(qc){ANIM.gen++;ANIM.raf.forEach(cancelAnimationFrame);ANIM.raf.clear();
  const sv=qc&&qc.querySelector(".back svg.pitch");if(sv&&sv._orig!=null){sv.innerHTML=sv._orig}}
-function playAns(qc){
+function playAns(qc,delay){
  stopAns(qc);const g=ANIM.gen;
  const sv=qc.querySelector(".back svg.pitch");if(!sv)return;
  if(sv._orig==null)sv._orig=sv.innerHTML;
@@ -1022,9 +1026,10 @@ function playAns(qc){
  addReplay(qc,sv);
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const num=(e,a)=>parseFloat(e.getAttribute(a));
- lines.forEach(o=>{const l=o.l;o.x1=num(l,"x1");o.y1=num(l,"y1");o.x2=num(l,"x2");o.y2=num(l,"y2");
+ lines.forEach(o=>{const l=o.l;o.x1=num(l,"x1");o.y1=num(l,"y1");o.x2=num(l,"x2");o.y2=num(l,"y2");o.d=Math.hypot(o.x2-o.x1,o.y2-o.y1);
   const p=l.previousElementSibling;o.glow=p&&p.tagName==="line"&&!p.hasAttribute("marker-end")&&p.getAttribute("x1")===l.getAttribute("x1")&&p.getAttribute("y2")===l.getAttribute("y2")?p:null;
-  const n=l.nextElementSibling;o.ghost=o.k==="run"&&n&&n.tagName==="circle"&&n.getAttribute("stroke-dasharray")?n:null;});
+  const n=l.nextElementSibling;o.ghost=o.k==="run"&&n&&n.tagName==="circle"&&n.getAttribute("stroke-dasharray")?n:null;
+  if(o.ghost){o.gx=num(o.ghost,"cx");o.gy=num(o.ghost,"cy");o.gfo=o.ghost.getAttribute("fill-opacity")}});
  const bd=[...sv.querySelectorAll("circle.bdg")].map(c=>[c,c.nextElementSibling]);
  const useBd=bd.length===lines.length;
  const balls=[...sv.querySelectorAll("use")].filter(u=>/ball$/.test(u.getAttribute("href")||""));
@@ -1033,41 +1038,52 @@ function playAns(qc){
  const hide=e=>{if(e)e.style.opacity=0},show=e=>{if(e)e.style.opacity=""};
  lines.forEach(o=>{hide(o.l);hide(o.glow);hide(o.ghost)});if(useBd)bd.forEach(([c,t])=>{hide(c);hide(t)});
  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
- const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();const f=now=>{if(ANIM.gen!==g)return;const u=Math.min(1,(now-t0)/ms);fn(ease(u));if(u<1)ANIM.raf=requestAnimationFrame(f);else r()};ANIM.raf=requestAnimationFrame(f)});
+ const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now();let id;const f=now=>{ANIM.raf.delete(id);if(ANIM.gen!==g)return;const u=Math.min(1,(now-t0)/ms);fn(ease(u));if(u<1){id=requestAnimationFrame(f);ANIM.raf.add(id)}else r()};id=requestAnimationFrame(f);ANIM.raf.add(id)});
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const grow=(e,o,u)=>{if(!e)return;e.setAttribute("x2",o.x1+(o.x2-o.x1)*u);e.setAttribute("y2",o.y1+(o.y2-o.y1)*u)};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const dur=o=>o.k==="run"?clamp(650+12*o.d,850,1700):o.k==="shot"?clamp(420+5*o.d,650,1000):clamp(480+7*o.d,750,1300);
+ const endOf=o=>o.ghost?[o.gx,o.gy]:[o.x2,o.y2];
+ const meet=(r,q)=>r&&q&&r.k==="run"&&q.k!=="run"&&Math.hypot(q.x2-endOf(r)[0],q.y2-endOf(r)[1])<22;
+ const groups=[];for(let i=0;i<lines.length;i++){const grp=[i];if(meet(lines[i],lines[i+1])||meet(lines[i+1],lines[i])){grp.push(i+1);i++}groups.push(grp)}
+ const runOnly=grp=>grp.every(n=>lines[n].k==="run");
+ // a run carries the ball only when the runner is the player nearest the ball
+ const PL=[...sv.querySelectorAll("circle[opacity]")].map(c=>[num(c,"cx"),num(c,"cy")]);
+ const nearest=(x,y)=>{let b=-1,d=1e9;PL.forEach(([px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
+ const dribble=(o,bx,by)=>{if(!ball||!PL.length||Math.hypot(bx-o.x1,by-o.y1)>22)return false;const u=o.d||1;return nearest(bx,by)===nearest(o.x1-(o.x2-o.x1)/u*6,o.y1-(o.y2-o.y1)/u*6)};
+ const bpos=()=>ball?[num(ball,"x"),num(ball,"y")]:[0,0];
+ const playGroup=async grp=>{
+  grp.forEach(n=>{if(useBd){const [c,t]=bd[n];show(c);show(t);c.style.transformBox="fill-box";c.style.transformOrigin="center";
+   c.animate([{transform:"scale(0)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:300,easing:"ease-out"})}});
+  await wait(300);if(ANIM.gen!==g)return;
+  const [bx,by]=bpos();
+  const S=grp.map(n=>{const o=lines[n];show(o.l);show(o.glow);
+   if(o.ghost){show(o.ghost);o.ghost.setAttribute("cx",o.x1);o.ghost.setAttribute("cy",o.y1);o.ghost.setAttribute("fill-opacity",".9")}
+   return {o,withBall:false}});
+  // the ball goes with the pass/shot, or with a run that starts at the ball (a dribble)
+  const carrier=S.find(x=>x.o.k!=="run")||S.find(x=>dribble(x.o,bx,by));if(carrier&&ball)carrier.withBall=true;
+  const ms=Math.max(...S.map(x=>dur(x.o)));
+  await tween(ms,u=>{S.forEach(({o,withBall})=>{grow(o.l,o,u);grow(o.glow,o,u);
+   if(o.ghost){o.ghost.setAttribute("cx",o.x1+(o.gx-o.x1)*u);o.ghost.setAttribute("cy",o.y1+(o.gy-o.y1)*u)}
+   if(withBall){const [tx,ty]=o.k==="run"?endOf(o):[o.x2,o.y2];ball.setAttribute("x",bx+(tx-bx)*u);ball.setAttribute("y",by+(ty-by)*u)}})});
+  if(S.some(x=>x.withBall)&&ball&&ball.parentNode)ball.parentNode.appendChild(ball);
+  const gh=S.filter(x=>x.o.ghost);if(gh.length)await tween(350,u=>gh.forEach(({o})=>o.ghost.setAttribute("fill-opacity",(.9+(parseFloat(o.gfo||".35")-.9)*u).toFixed(2))));
+ };
  (async()=>{
-  await wait(350);
-  // a pass to the spot where a run ends plays together with that run ("go as the pass is played")
-  const endOf=o=>o.ghost?[num(o.ghost,"cx"),num(o.ghost,"cy")]:[o.x2,o.y2];
-  const meet=(r,q)=>r.k==="run"&&q&&q.k!=="run"&&Math.hypot(q.x2-endOf(r)[0],q.y2-endOf(r)[1])<22;
-  for(let i=0;i<lines.length;i++){if(ANIM.gen!==g)return;
-   const grp=[i];if(meet(lines[i],lines[i+1])||meet(lines[i+1],lines[i]))grp.push(i+1);
-   grp.forEach(n=>{if(useBd){show(bd[n][0]);show(bd[n][1]);bd[n][0].style.transformBox="fill-box";bd[n][0].style.transformOrigin="center";
-    bd[n][0].animate([{transform:"scale(0)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"})}});
-   await wait(160);
-   const bx=ball?num(ball,"x"):0,by=ball?num(ball,"y"):0;
-   const S=grp.map(n=>{const o=lines[n];const gx=o.ghost?num(o.ghost,"cx"):0,gy=o.ghost?num(o.ghost,"cy"):0;
-    show(o.l);show(o.glow);const gfo=o.ghost?o.ghost.getAttribute("fill-opacity"):null;
-    if(o.ghost){show(o.ghost);o.ghost.setAttribute("cx",o.x1);o.ghost.setAttribute("cy",o.y1);o.ghost.setAttribute("fill-opacity",".9")}
-    return {o,gx,gy,gfo,withBall:false}});
-   // the ball goes with the pass/shot, or with a run that starts at the ball (a dribble)
-   const carrier=S.find(x=>x.o.k!=="run")||S.find(x=>ball&&Math.hypot(bx-x.o.x1,by-x.o.y1)<16);if(carrier&&ball)carrier.withBall=true;
-   const ms=Math.max(...S.map(x=>x.o.k==="run"?900:x.o.k==="shot"?520:650));
-   await tween(ms,u=>{S.forEach(({o,gx,gy,withBall})=>{grow(o.l,o,u);grow(o.glow,o,u);
-    if(o.ghost){o.ghost.setAttribute("cx",o.x1+(gx-o.x1)*u);o.ghost.setAttribute("cy",o.y1+(gy-o.y1)*u)}
-    if(withBall){const tx=o.k==="run"&&o.ghost?gx:o.x2,ty=o.k==="run"&&o.ghost?gy:o.y2;ball.setAttribute("x",bx+(tx-bx)*u);ball.setAttribute("y",by+(ty-by)*u)}})});
-   const gh=S.filter(x=>x.o.ghost);if(gh.length)await tween(300,u=>gh.forEach(x=>x.o.ghost.setAttribute("fill-opacity",(.9+(parseFloat(x.gfo||".35")-.9)*u).toFixed(2))));
-   if(ball&&ball.parentNode&&S.some(x=>x.withBall))ball.parentNode.appendChild(ball);
-   i+=grp.length-1;
-   await wait(220);
+  await wait(delay==null?1300:delay);
+  let pending=[];
+  for(let k=0;k<groups.length;k++){if(ANIM.gen!==g)return;
+   const grp=groups[k],nx=groups[k+1],pr=playGroup(grp);pending.push(pr);
+   if(nx&&runOnly(grp)&&runOnly(nx)){const ms=Math.max(...grp.map(n=>dur(lines[n])));await wait(300+ms*.5)}
+   else{await Promise.all(pending);pending=[];await wait(450)}
   }
+  await Promise.all(pending);
  })();
 }
 function addReplay(qc,sv){
  const back=qc.querySelector(".back");if(!back||back.querySelector(".replay"))return;
  const b=document.createElement("button");b.type="button";b.className="replay";b.innerHTML="&#8635; Replay";b.setAttribute("aria-label","Replay the play");
- b.addEventListener("click",e=>{e.stopPropagation();playAns(qc)});b.addEventListener("keydown",e=>e.stopPropagation());
+ b.addEventListener("click",e=>{e.stopPropagation();playAns(qc,350)});b.addEventListener("keydown",e=>e.stopPropagation());
  const wrap=document.createElement("div");wrap.className="pwrap";sv.parentNode.insertBefore(wrap,sv);wrap.appendChild(sv);wrap.appendChild(b);
 }
 function goal(t){document.querySelectorAll(".goal").forEach(g=>g.remove());const g=document.createElement("div");g.className="goal";g.setAttribute("aria-hidden","true");
