@@ -983,7 +983,7 @@ function card(){
 }
 function fit(){const f=app.querySelector(".qcard .front"),sv=f&&f.querySelector("svg.pitch"),o=f&&f.querySelector(".opts");if(!sv||!o||S.answered)return;
  sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-innerHeight;
- if(need>0){const h=Math.max(r.height*.55,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
+ if(need>0){const h=Math.max(r.height*.75,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
 addEventListener("resize",()=>{clearTimeout(window._ft);window._ft=setTimeout(fit,150)});
 function answer(c,j,lis,qc){
  if(S.answered)return;S.answered=true;
