@@ -88,6 +88,7 @@ h3{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:u
 .tag{display:inline-block;align-self:flex-start;background:var(--acc,var(--ink));color:var(--acct,var(--chalk));font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px}
 .back .tag{background:var(--acc,var(--gold));color:var(--acct,var(--ink))}
 svg.pitch{width:100%;height:auto;border-radius:10px;display:block}
+.pwrap{position:relative;display:block}.pwrap svg.pitch{display:block}.replay{all:unset;position:absolute;right:8px;bottom:8px;cursor:pointer;font:800 12px/1 Archivo,sans-serif;background:rgba(20,35,27,.82);color:#f6f4ec;border-radius:99px;padding:6px 10px}.replay:hover{background:#14231b}.replay:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
 .sit{margin:0;font-size:15px}
 .opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .opts li{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;font-size:15px;font-weight:600;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}
@@ -169,7 +170,6 @@ svg.pitch{width:100%;height:auto;border-radius:10px;display:block}
 .more b{font-weight:800}
 .ansrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}.ppl{font-size:12px;font-weight:700;line-height:1.3;background:#14231b;color:#f6f4ec;border-radius:99px;padding:3px 10px}.ppl b{color:#f5c518;font-weight:800}
 
-.pwrap{position:relative;display:block}.pwrap svg.pitch{display:block}.replay{all:unset;position:absolute;right:8px;bottom:8px;cursor:pointer;font:800 12px/1 Archivo,sans-serif;background:rgba(20,35,27,.82);color:#f6f4ec;border-radius:99px;padding:6px 10px}.replay:hover{background:#14231b}.replay:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
 @font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../../assets/fonts/archivo-latin-1.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../../assets/fonts/archivo-latin-ext-0.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 body{padding:0;overflow-x:clip}
@@ -274,6 +274,8 @@ function declutter(c){
  const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
  const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
  runs.forEach(a=>{
+  const pr=runs.find(r=>r._o&&Math.hypot(r._o[0]-a[1],r._o[1]-a[2])<3);if(pr){const ox=pr[3]-a[1],oy=pr[4]-a[2];a[1]+=ox;a[2]+=oy;a[3]+=ox;a[4]+=oy;a._from=pr._from||pr._s}
+  a._s=[a[1],a[2]];a._o=[a[3],a[4]];const fr=a._from;
   const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(c.minRun||24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
   const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
   for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
@@ -281,7 +283,7 @@ function declutter(c){
    let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
    if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
    P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
-    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+    if(Math.hypot(x1-p[1],y1-p[2])>10&&!(fr&&Math.hypot(fr[0]-p[1],fr[1]-p[2])<10)){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
    hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
    (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
    used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
@@ -561,6 +563,8 @@ function declutter(c){
  const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
  const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
  runs.forEach(a=>{
+  const pr=runs.find(r=>r._o&&Math.hypot(r._o[0]-a[1],r._o[1]-a[2])<3);if(pr){const ox=pr[3]-a[1],oy=pr[4]-a[2];a[1]+=ox;a[2]+=oy;a[3]+=ox;a[4]+=oy;a._from=pr._from||pr._s}
+  a._s=[a[1],a[2]];a._o=[a[3],a[4]];const fr=a._from;
   const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(c.minRun||24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
   const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
   for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
@@ -568,7 +572,7 @@ function declutter(c){
    let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
    if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
    P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
-    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+    if(Math.hypot(x1-p[1],y1-p[2])>10&&!(fr&&Math.hypot(fr[0]-p[1],fr[1]-p[2])<10)){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
    hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
    (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
    used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
@@ -756,6 +760,8 @@ function declutter(c){
  const hbPts=[];P.forEach((p,i)=>{if(hb(i))hbPts.push(_bp(c,i))});
  const segd=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))};
  runs.forEach(a=>{
+  const pr=runs.find(r=>r._o&&Math.hypot(r._o[0]-a[1],r._o[1]-a[2])<3);if(pr){const ox=pr[3]-a[1],oy=pr[4]-a[2];a[1]+=ox;a[2]+=oy;a[3]+=ox;a[4]+=oy;a._from=pr._from||pr._s}
+  a._s=[a[1],a[2]];a._o=[a[3],a[4]];const fr=a._from;
   const x1=a[1],y1=a[2],dx0=a[3]-x1,dy0=a[4]-y1,L0=Math.max(c.minRun||24,Math.hypot(dx0,dy0)),th0=Math.atan2(dy0,dx0);let best=[a[3],a[4]],bs=1e9;
   const Ls=[L0,L0*.85,L0*.7,L0*1.2,24,30,38,48];
   for(const dth of [0,10,-10,20,-20,30,-30,40,-40,55,-55,70,-70,90,-90,120,-120,150,-150,180])for(const L of Ls){
@@ -763,7 +769,7 @@ function declutter(c){
    let sc=Math.abs(dth)*.05+Math.abs(L-L0)*.04;
    if(gx<bnds[0]||gx>bnds[2]||gy<bnds[1]||gy>bnds[3])sc+=40;
    P.forEach(p=>{const need=_r(p[0])+13,d=Math.hypot(gx-p[1],gy-p[2]);if(d<need)sc+=(need-d)*3;
-    if(Math.hypot(x1-p[1],y1-p[2])>10){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
+    if(Math.hypot(x1-p[1],y1-p[2])>10&&!(fr&&Math.hypot(fr[0]-p[1],fr[1]-p[2])<10)){const sd=segd(p[1],p[2],x1,y1,gx,gy);if(sd<_r(p[0])+2)sc+=6}});
    hbPts.forEach(q=>{const d=Math.hypot(gx-q[0],gy-q[1]);if(d<16)sc+=(16-d)*3});
    (c.cones||[]).forEach(([cx,cy])=>{const d=Math.hypot(gx-cx,gy-cy);if(d<15)sc+=(15-d)*3});
    used.forEach(u=>{const d=Math.hypot(gx-u[0],gy-u[1]);if(d<19)sc+=(19-d)*3});
@@ -895,7 +901,7 @@ const GK=["a",100,226];
 const D4=[["a",30,196],["a",75,202],["a",125,202],["a",170,196]];
 const B3=(a,b,c)=>[[172,214,"1 "+a],[118,166,"2 "+b],[64,112,"3 "+c]];
 const FM=(n,title,sit,pl,bands,opts,ci,nots,why,tip,steps)=>Q("F",n,title,sit,pl,-1,[],opts,ci,nots,why,tip,steps,{bands});
-const CARDS=[{"s":"A","n":"Beat the offside trap","title":"Their defence steps up as a line","sit":"You are the striker, level with the last defender.","p":[["me",100,106],["a",100,172],["d",62,100],["d",100,100],["d",138,100],["d",100,14]],"ball":1,"arrows":[["run",100,110,130,62],["pass",100,166,126,66]],"opts":["Stay level with the line, and go as soon as their defender steps up","Stay level with the line, and go as the pass is played","Stand just behind the line and let the pass come to your feet"],"ci":1,"nots":["Their defender stepping up is the trap.","Staying deeper keeps you onside, but you give up the chance to get in behind."],"why":"Watch the ball carrier and go the moment the pass is played. If you can’t time it, drop off and come onto the ball.","tip":"Time your run off the pass, not off the defenders.","steps":"Stay level with the last defender|Go as the pass is played|Receive in behind the line","hlines":[[100,"Offside line"]],"ans":"B","pp":"Movement","pk":true},{"s":"D","n":"Use the touchline","title":"Use the touchline as an extra defender","sit":"The winger is running down the wing with the ball.","p":[["me",100,160],["d",122,78],["a",44,180]],"ball":1,"arrows":[["run",100,154,110,106],["run",126,84,184,112],["run",112,104,166,134,"w"]],"opts":["Show them inside, so the touchline cannot help them","Show them towards the touchline, so they have less space and fewer passing options","Show them towards the touchline, but stay well off so they cannot beat you"],"ci":1,"nots":["Showing them inside takes them towards the goal and the crowd.","If you stay far off, they have time and space to cross or dribble."],"why":"The touchline limits where they can go.","tip":"Show them outside. Use the touchline as an extra defender.","steps":"Get goal-side and inside them|Show them towards the touchline|Press when they run out of space","g":"bottom","ans":"A","pp":"Pressing","pk":true},{"s":"F","n":"4-3-3","title":"What is a 4-3-3 used for?","sit":"Three midfielders and three forwards.","p":[["a",100,226],["a",30,196],["a",75,202],["a",125,202],["a",170,196],["a",55,154],["a",100,158],["a",145,154],["a",40,100],["a",100,92],["a",160,100]],"ball":-1,"arrows":[],"opts":["Keeping possession and pressing high, with wide forwards stretching the defence","A balanced shape, where two banks of four are hard to break down","Protecting the back four with one holding midfielder and four midfielders"],"ci":0,"nots":["That describes a 4-4-2.","That is a 4-1-4-1."],"why":"The 4-3-3 is attacking. Full-backs must help cover the wide spaces.","tip":"Stretch them wide and win the middle.","steps":"Four defenders hold the back|Three midfielders control the game|Three forwards press and stretch","bands":[[172,214,"1 Defence: 4"],[118,166,"2 Midfield: 3"],[64,112,"3 Attack: 3"]],"ans":"A","pk":true},{"s":"T","n":"Half-turn","title":"Receive on the half-turn","sit":"A defender is a few steps behind you.","p":[["me",100,130],["a",60,192],["d",116,172],["a",150,92]],"ball":1,"arrows":[["pass",64,188,94,138],["run",98,124,90,94]],"opts":["Receive on the half-turn, but stand flat-footed so you are balanced","Receive on the half-turn, body angled so you can see the pitch and play forward","Receive facing the passer, then turn after your first touch"],"ci":1,"nots":["Flat-footed makes you slow to turn. Stay light on your toes.","Turning after your first touch costs a second, and the defender is already on you."],"why":"Your front shoulder points up the pitch, so you can see the ball and the space ahead, and your first touch can go forward. Square on, your body is closed to the game.","tip":"Get side-on, on the half-turn, ready to play forward.","steps":"Open your hips and shoulders before the pass arrives|Receive on the half-turn, front shoulder up the pitch|Take your first touch forward","ans":"B","pp":"Penetration","pk":true},{"s":"K","n":"Sweeper keeper","title":"How high should the keeper stand?","sit":"Your team plays with a high defensive line.","p":[["me",100,233],["d",150,70],["d",74,118],["a",54,128]],"ball":1,"arrows":[["pass",146,76,102,196],["run",100,229,100,208],["run",76,124,86,158,"nb"],["run",56,134,70,164,"nb"],["pass",106,202,170,180]],"opts":["Stay on the edge of your box, close to your goal, ready for crosses and shots only","Stay off your line, close to the defence, ready to sweep up through balls, but ready to recover","Stay as high as the defence, level with the halfway line, ready for every ball"],"ci":1,"nots":["With a high line, the space behind it is bigger than the box. Stay close enough to sweep up.","That is too far from goal. A shot or a lob over your head is a goal."],"why":"Standing higher lets the keeper clear through balls, but you must watch for lobs and be ready to get back.","tip":"Stand off your line, but stay ready to recover.","steps":"Read the line|Stand higher than the goal line|Sweep up or recover quickly","g":"bottom","minRun":14,"ans":"C","pp":"Cover and balance","pk":true}];
+const CARDS=[{"s":"A","n":"Beat the offside trap","title":"Their defence steps up as a line","sit":"You are the striker, level with the last defender.","p":[["me",100,106],["a",100,172],["d",62,100],["d",100,100],["d",138,100],["d",100,14]],"ball":1,"arrows":[["run",100,110,130,62],["pass",100,166,126,66]],"opts":["Stay level with the line, and go as soon as their defender steps up","Stay level with the line, and go as the pass is played","Stand just behind the line and let the pass come to your feet"],"ci":1,"nots":["Their defender stepping up is the trap.","Staying deeper keeps you onside, but you give up the chance to get in behind."],"why":"Watch the ball carrier and go the moment the pass is played. If you can’t time it, drop off and come onto the ball.","tip":"Time your run off the pass, not off the defenders.","steps":"Stay level with the last defender|Go as the pass is played|Receive in behind the line","hlines":[[100,"Offside line"]],"ans":"C","pp":"Movement","pk":true},{"s":"D","n":"Use the touchline","title":"Use the touchline as an extra defender","sit":"The winger is running down the wing with the ball.","p":[["me",100,160],["d",122,78],["a",44,180]],"ball":1,"arrows":[["run",100,154,110,106],["run",126,84,184,112],["run",112,104,166,134,"w"]],"opts":["Show them inside, so the touchline cannot help them","Show them towards the touchline, so they have less space and fewer passing options","Show them towards the touchline, but stay well off so they cannot beat you"],"ci":1,"nots":["Showing them inside takes them towards the goal and the crowd.","If you stay far off, they have time and space to cross or dribble."],"why":"The touchline limits where they can go.","tip":"Show them outside. Use the touchline as an extra defender.","steps":"Get goal-side and inside them|Show them towards the touchline|Press when they run out of space","g":"bottom","ans":"A","pp":"Pressing","pk":true},{"s":"F","n":"4-3-3","title":"What is a 4-3-3 used for?","sit":"Three midfielders and three forwards.","p":[["a",100,226],["a",30,196],["a",75,202],["a",125,202],["a",170,196],["a",55,154],["a",100,158],["a",145,154],["a",40,100],["a",100,92],["a",160,100]],"ball":-1,"arrows":[],"opts":["Keeping possession and pressing high, with wide forwards stretching the defence","A balanced shape, where two banks of four are hard to break down","Protecting the back four with one holding midfielder and four midfielders"],"ci":0,"nots":["That describes a 4-4-2.","That is a 4-1-4-1."],"why":"The 4-3-3 is attacking. Full-backs must help cover the wide spaces.","tip":"Stretch them wide and win the middle.","steps":"Four defenders hold the back|Three midfielders control the game|Three forwards press and stretch","bands":[[172,214,"1 Defence: 4"],[118,166,"2 Midfield: 3"],[64,112,"3 Attack: 3"]],"ans":"A","pk":true},{"s":"T","n":"Half-turn","title":"Receive on the half-turn","sit":"A defender is a few steps behind you.","p":[["me",100,130],["a",60,192],["d",116,172],["a",150,92]],"ball":1,"arrows":[["pass",64,188,94,138],["run",98,124,90,94]],"opts":["Receive on the half-turn, but stand flat-footed so you are balanced","Receive on the half-turn, body angled so you can see the pitch and play forward","Receive facing the passer, then turn after your first touch"],"ci":1,"nots":["Flat-footed makes you slow to turn. Stay light on your toes.","Turning after your first touch costs a second, and the defender is already on you."],"why":"Your front shoulder points up the pitch, so you can see the ball and the space ahead, and your first touch can go forward. Square on, your body is closed to the game.","tip":"Get side-on, on the half-turn, ready to play forward.","steps":"Open your hips and shoulders before the pass arrives|Receive on the half-turn, front shoulder up the pitch|Take your first touch forward","ans":"B","pp":"Penetration","pk":true},{"s":"K","n":"Sweeper keeper","title":"How high should the keeper stand?","sit":"Your team plays with a high defensive line.","p":[["me",100,233],["d",150,70],["d",74,118],["a",54,128]],"ball":1,"arrows":[["pass",146,76,102,196],["run",100,229,100,208],["run",76,124,86,158,"nb"],["run",56,134,70,164,"nb"],["pass",106,202,170,180]],"opts":["Stay back on your goal line, close to your goal, ready to deal with crosses and shots only","Stay off your line, close to the defence, ready to sweep up through balls, but ready to recover","Stay as high as the defence, level with the halfway line, ready to win every ball over the top"],"ci":1,"nots":["With a high line, the space behind it is bigger than the box. Stay close enough to sweep up.","That is too far from goal. A shot or a lob over your head is a goal."],"why":"Standing higher lets the keeper clear through balls, but you must watch for lobs and be ready to get back.","tip":"Stand off your line, but stay ready to recover.","steps":"Read the line|Stand higher than the goal line|Sweep up or recover quickly","g":"bottom","minRun":14,"ans":"C","pp":"Cover and balance","pk":true}];
 function makeFaces(c,i,foot,hint){
  c.p=c.p||[];c.arrows=c.arrows||[];c.g=c.g||"top";
  const hd=t=>`<div class="hd"><span class="tag">${t}</span><span class="agew"><span class="age">${PACK}</span></span></div>`;
@@ -1006,7 +1012,8 @@ function answer(c,j,lis,qc){
  qc.addEventListener("click",e=>{clearTimeout(S.t);turn(!qc.classList.contains("flipped"))});
  qc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clearTimeout(S.t);turn(!qc.classList.contains("flipped"))}});
 }
-/* Answer-card play animation (sampler prototype).
+/*ANIM*/
+/* Answer-card play animation.
    Works from the finished answer diagram itself: arrows are <line marker-end="url(#…pass|run|shot|opt)">
    in step order, each non-option arrow has a glow line just before it, a run has its dashed "ghost"
    circle just after it, and step badges are circle.bdg + text. Nothing in the card data changes.
@@ -1059,12 +1066,17 @@ function playAns(qc,delay){
   grp.forEach(n=>{const b=useBd&&bdOf(n);if(b){const [c,t]=b;show(c);show(t);c.style.transformBox="fill-box";c.style.transformOrigin="center";
    c.animate([{transform:"scale(0)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:300,easing:"ease-out"})}});
   await wait(300);if(ANIM.gen!==g)return;
-  const [bx,by]=bpos();
-  const S=grp.map(n=>{const o=lines[n];show(o.l);show(o.glow);
-   if(o.ghost){show(o.ghost);o.ghost.setAttribute("cx",o.x1);o.ghost.setAttribute("cy",o.y1);o.ghost.setAttribute("fill-opacity",".9")}
-   return {o,withBall:false}});
-  // the ball goes with the pass/shot, or with a run that starts at the ball (a dribble)
-  const carrier=S.find(x=>x.o.k!=="run")||S.find(x=>!x.o.nb&&!x.o.w&&dribble(x.o,bx,by));if(carrier&&ball)carrier.withBall=true;
+  let [bx,by]=bpos();
+  const S=grp.map(n=>({o:lines[n],withBall:false}));
+  // the ball goes with the pass/shot, or with a run that starts at the ball (a dribble);
+  // a run that ends where the next pass/shot starts must be carrying the ball
+  const feeds=o=>{const q=lines[lines.indexOf(o)+1];return q&&q.k!=="run"&&Math.hypot(q.x1-endOf(o)[0],q.y1-endOf(o)[1])<18&&Math.hypot(bx-o.x1,by-o.y1)<22};
+  const carrier=S.find(x=>x.o.k!=="run")||S.find(x=>!x.o.nb&&!x.o.w&&(dribble(x.o,bx,by)||feeds(x.o)));if(carrier&&ball)carrier.withBall=true;
+  // the ball is somewhere else (e.g. a cross coming in): bring it to the kicker first
+  if(carrier&&ball&&carrier.o.k!=="run"&&Math.hypot(bx-carrier.o.x1,by-carrier.o.y1)>30){const o=carrier.o,fx=bx,fy=by;
+   await tween(clamp(300+4*Math.hypot(fx-o.x1,fy-o.y1),450,800),u=>{ball.setAttribute("x",fx+(o.x1-fx)*u);ball.setAttribute("y",fy+(o.y1-fy)*u)});if(ANIM.gen!==g)return;bx=o.x1;by=o.y1}
+  S.forEach(({o})=>{grow(o.l,o,0);grow(o.glow,o,0);show(o.l);show(o.glow);
+   if(o.ghost){show(o.ghost);o.ghost.setAttribute("cx",o.x1);o.ghost.setAttribute("cy",o.y1);o.ghost.setAttribute("fill-opacity",".9")}});
   const ms=Math.max(...S.map(x=>dur(x.o)));
   await tween(ms,u=>{S.forEach(({o,withBall})=>{grow(o.l,o,u);grow(o.glow,o,u);
    if(o.ghost){o.ghost.setAttribute("cx",o.x1+(o.gx-o.x1)*u);o.ghost.setAttribute("cy",o.y1+(o.gy-o.y1)*u)}
@@ -1089,6 +1101,7 @@ function addReplay(qc,sv){
  b.addEventListener("click",e=>{e.stopPropagation();playAns(qc,350)});b.addEventListener("keydown",e=>e.stopPropagation());
  const wrap=document.createElement("div");wrap.className="pwrap";sv.parentNode.insertBefore(wrap,sv);wrap.appendChild(sv);wrap.appendChild(b);
 }
+/*ENDANIM*/
 function goal(t){document.querySelectorAll(".goal").forEach(g=>g.remove());const g=document.createElement("div");g.className="goal";g.setAttribute("aria-hidden","true");
  g.innerHTML='<svg viewBox="0 0 220 130"><defs><pattern id="gnet" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#fff" stroke-width=".8" opacity=".55"/></pattern></defs><rect class="gf" x="22" y="18" width="176" height="90"/><g class="gn"><rect x="22" y="18" width="176" height="90" fill="url(#gnet)"/></g><path d="M18 108V14h184v94" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><line x1="4" y1="110" x2="216" y2="110" stroke="#fff" stroke-width="3" opacity=".7"/><g class="gb"><circle r="11" fill="#fff" stroke="#14231b" stroke-width="1.6"/><polygon points="0,-4 3.8,-1.2 2.4,3.2 -2.4,3.2 -3.8,-1.2" fill="#14231b"/><path d="M0 -4V-10M3.8 -1.2L9.6 -3.1M2.4 3.2L5.8 8.6M-2.4 3.2L-5.8 8.6M-3.8 -1.2L-9.6 -3.1" stroke="#14231b" stroke-width="1.4"/></g></svg><b'+(t.length>6?' class="long"':'')+'>'+t+'</b>';
  document.body.appendChild(g);setTimeout(()=>g.remove(),1700)}
