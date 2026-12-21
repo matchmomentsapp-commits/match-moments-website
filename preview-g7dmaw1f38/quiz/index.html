@@ -194,6 +194,11 @@ body.playing #app{padding-top:max(12px,env(safe-area-inset-top,0px))}
 @keyframes gfade{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.goal .gb{animation:none;transform:translate(160px,44px) scale(.8)}.goal .gn{animation:none}.goal b{animation:none;transform:rotate(-4deg)}}
 svg.pitch{margin-inline:auto}
+/* pills never break their text; the age pills move to the next line when the row is full */
+.hd{flex-wrap:wrap;row-gap:6px}.hd .agew{margin-left:auto}
+.tag,.ppl,.chip,.hist span,.newbest{white-space:nowrap}
+.tag{max-width:100%;overflow:hidden}.tag.short .sfx{display:none}
+.tag.wrap{white-space:normal;text-wrap:balance;border-radius:12px}
 
 @font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../../assets/fonts/archivo-latin-1.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-display:swap;src:url(../../assets/fonts/archivo-latin-ext-0.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -519,7 +524,7 @@ function makeFaces(c,i,foot,hint){
  for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
  const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
  return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${dia(false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
-  `<div class="face back">${hd(c.n+": answer")}<p class="ans">Best choice: <span>${L[T]}</span></p>${dia(true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+  `<div class="face back">${hd(c.n+'<span class="sfx">: answer</span>')}<p class="ans">Best choice: <span>${L[T]}</span></p>${dia(true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
 }
 CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
 
@@ -713,7 +718,7 @@ function makeFaces(c,i,foot,hint){
  for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
  const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
  return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
-  `<div class="face back">${hd(c.n+": answer")}<div class="ansrow"><p class="ans">Best choice: <span>${L[T]}</span></p>${c.pp?`<span class="ppl">Principle of play: <b>${c.pp}</b></span>`:""}</div>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+  `<div class="face back">${hd(c.n+'<span class="sfx">: answer</span>')}<div class="ansrow"><p class="ans">Best choice: <span>${L[T]}</span></p>${c.pp?`<span class="ppl">Principle of play: <b>${c.pp}</b></span>`:""}</div>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
 }
 CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
 {CARDS.forEach(c=>{if(!/throw-in/i.test(c.n)||c.art||!c.p||c.corner)return;const ix=typeof c.ball==="number"&&c.ball>=0?c.ball:c.p.findIndex(q=>q[0]==="me");if(ix<0)return;c.corner="T";c.thr=c.p[ix][1]>100?"R":"L";c.ct=ix;c.ball=-1;c.ballXY=[0,c.p[ix][2]]})}
@@ -916,7 +921,7 @@ function makeFaces(c,i,foot,hint){
  for(let j=0;j<3;j++)arr.push(j===T?co[0]:co[w++]);
  const wl=L.filter((_,j)=>j!==T),nots=c.nots.map((n,q)=>wl[q]+": "+n);
  return [`<div class="face front">${hd(c.n)}<h2>${c.title}</h2>${pitch(c,false,"f"+i)}<p class="sit">${c.sit}</p><ul class="opts">${arr.map((o,j)=>`<li><b>${L[j]}</b><span>${o}</span></li>`).join("")}</ul><p class="hint">${hint}</p>${foot}</div>`,
-  `<div class="face back">${hd(c.n+": answer")}<div class="ansrow"><p class="ans">Best choice: <span>${L[T]}</span></p>${c.pp?`<span class="ppl">Principle of play: <b>${c.pp}</b></span>`:""}</div>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
+  `<div class="face back">${hd(c.n+'<span class="sfx">: answer</span>')}<div class="ansrow"><p class="ans">Best choice: <span>${L[T]}</span></p>${c.pp?`<span class="ppl">Principle of play: <b>${c.pp}</b></span>`:""}</div>${pitch(c,true,"b"+i)}<ol class="steps">${lis(c.steps)}</ol><p class="why">${c.why}</p><ul class="nots">${nots.map(n=>`<li>${n}</li>`).join("")}</ul><p class="tip"><b>Coach’s tip:</b> ${c.tip}</p>${foot}</div>`];
 }
 CARDS.forEach(c=>{let t=c.title;if(typeof t!=="string"||/\?\s*$/.test(t))return;t=t.replace(/\.\s+([A-Z])/g,(m,ch)=>" – "+(/^(I|I’m|I'm)$/.test(ch)?ch:ch.toLowerCase()));c.title=t.replace(/\.\s*$/,"")});
 {CARDS.forEach(c=>{if(!/throw-in/i.test(c.n)||c.art||!c.p||c.corner)return;const ix=typeof c.ball==="number"&&c.ball>=0?c.ball:c.p.findIndex(q=>q[0]==="me");if(ix<0)return;c.corner="T";c.thr=c.p[ix][1]>100?"R":"L";c.ct=ix;c.ball=-1;c.ballXY=[0,c.p[ix][2]]})}
@@ -987,11 +992,13 @@ function card(){
   li.addEventListener("click",e=>{e.stopPropagation();answer(c,j,lis,qc)});li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();answer(c,j,lis,qc)}})});
  const nx=app.querySelector("#next");nx.hidden=true;
  const fb=app.querySelector("#fb");fb.className="fb";fb.innerHTML="";
- board();window.scrollTo(0,0);fit();
+ board();window.scrollTo(0,0);pills();fit();
 }
-let fitT;window.addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(typeof S!=="undefined"&&S.q&&!S.answered)fit()},150)});
+let fitT;window.addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(typeof S!=="undefined"&&S.q){pills();if(!S.answered)fit()}},150)});
 /* screen height; inside a frame that grows with the page (e.g. an app file preview) innerHeight is the whole page, so use the device screen */
 function viewH(){let h=innerHeight;try{if(window.self!==window.top&&screen.availHeight)h=Math.min(h,Math.round(screen.availHeight*.8))}catch(e){}return h}
+/* a title pill that cannot fit drops ": answer"; if it still cannot fit, it wraps evenly */
+function pills(){app.querySelectorAll(".qcard .tag").forEach(t=>{t.classList.remove("short","wrap");if(t.scrollWidth>t.clientWidth+1){t.classList.add("short");if(t.scrollWidth>t.clientWidth+1)t.classList.add("wrap")}})}
 function fit(){const f=app.querySelector(".qcard .front"),sv=f&&f.querySelector("svg.pitch"),o=f&&f.querySelector(".opts");if(!sv||!o||S.answered)return;
  sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-viewH();
  if(need>0){const h=Math.max(r.height*.75,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
