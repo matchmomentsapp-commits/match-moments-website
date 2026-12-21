@@ -367,6 +367,7 @@ function pitch(c,solved,id){
  if(c.hlines)c.hlines.forEach(([hy,ht])=>{s+=`<line x1="6" y1="${hy}" x2="194" y2="${hy}" stroke="#f5c518" stroke-width="1.6" stroke-dasharray="6 4"/>`});
  if(solved&&c.dots)c.dots.forEach(([dx,dy])=>{s+=`<circle cx="${dx}" cy="${dy}" r="3" fill="#fff" stroke="#14231b" stroke-width=".9"/>`});
  if(solved&&c.bands)c.bands.forEach(([y1,y2,t])=>{s+=`<rect x="6" y="${y1}" width="188" height="${y2-y1}" rx="6" fill="#f5c518" fill-opacity=".18" stroke="#f5c518" stroke-width="1.5" stroke-dasharray="4 3"/>`});
+ if(c.ballXY&&c.flight)s+=`<path d="M${c.flight[0]} ${c.flight[1]} Q${(c.flight[0]+c.ballXY[0])/2+16} ${(c.flight[1]+c.ballXY[1])/2-10} ${c.ballXY[0]} ${c.ballXY[1]-9}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".85"/>`;
  const inv=new Set(),near=(x,y,r)=>{let b=-1,d=r;P.forEach(([,px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
  const ghosts=[];
  if(solved)A.forEach(a=>{const [k,x1,y1,x2,y2]=a,q=near(x1,y1,18);
