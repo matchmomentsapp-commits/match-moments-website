@@ -1074,7 +1074,8 @@ function playAns(qc,delay){
  const dur=o=>o.k==="run"?clamp(650+12*o.d,850,1700):o.k==="shot"?clamp(420+5*o.d,650,1000):clamp(480+7*o.d,750,1300);
  const endOf=o=>o.ghost?[o.gx,o.gy]:[o.x2,o.y2];
  const meet=(r,q)=>r&&q&&r.k==="run"&&q.k!=="run"&&Math.hypot(q.x2-endOf(r)[0],q.y2-endOf(r)[1])<22;
- const groups=[];for(let i=0;i<lines.length;i++){if((lines[i].nb||lines[i].w)&&groups.length){groups[groups.length-1].push(i);continue}const grp=[i];if(meet(lines[i],lines[i+1])||meet(lines[i+1],lines[i])){grp.push(i+1);i++}groups.push(grp)}
+ const after=i=>lines[i].nb&&lines[i].k!=="run"&&groups.length&&groups[groups.length-1].some(n=>lines[n].k==="run"&&lines[n].ghost&&Math.hypot(lines[i].x1-lines[n].gx,lines[i].y1-lines[n].gy)<20);
+ const groups=[];for(let i=0;i<lines.length;i++){if((lines[i].nb||lines[i].w)&&groups.length&&!after(i)){groups[groups.length-1].push(i);continue}const grp=[i];if(meet(lines[i],lines[i+1])||meet(lines[i+1],lines[i])){grp.push(i+1);i++}groups.push(grp)}
  const runOnly=grp=>grp.every(n=>lines[n].k==="run");
  // a run carries the ball only when the runner is the player nearest the ball
  const PL=[...sv.querySelectorAll("circle[opacity]")].map(c=>[num(c,"cx"),num(c,"cy")]);
