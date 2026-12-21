@@ -990,8 +990,10 @@ function card(){
  board();window.scrollTo(0,0);fit();
 }
 let fitT;window.addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(typeof S!=="undefined"&&S.q&&!S.answered)fit()},150)});
+/* screen height; inside a frame that grows with the page (e.g. an app file preview) innerHeight is the whole page, so use the device screen */
+function viewH(){let h=innerHeight;try{if(window.self!==window.top&&screen.availHeight)h=Math.min(h,Math.round(screen.availHeight*.8))}catch(e){}return h}
 function fit(){const f=app.querySelector(".qcard .front"),sv=f&&f.querySelector("svg.pitch"),o=f&&f.querySelector(".opts");if(!sv||!o||S.answered)return;
- sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-innerHeight;
+ sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-viewH();
  if(need>0){const h=Math.max(r.height*.75,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
 addEventListener("resize",()=>{clearTimeout(window._ft);window._ft=setTimeout(fit,150)});
 function answer(c,j,lis,qc){
