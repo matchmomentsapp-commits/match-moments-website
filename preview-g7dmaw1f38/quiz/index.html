@@ -1066,6 +1066,25 @@ function playAns(qc,delay){
  const PL=[...sv.querySelectorAll("circle[opacity]")].map(c=>[num(c,"cx"),num(c,"cy")]);
  const nearest=(x,y)=>{let b=-1,d=1e9;PL.forEach(([px,py],j)=>{const e=Math.hypot(px-x,py-y);if(e<d){d=e;b=j}});return b};
  const dribble=(o,bx,by)=>{if(!ball||!PL.length||Math.hypot(bx-o.x1,by-o.y1)>22)return false;const u=o.d||1;return nearest(bx,by)===nearest(o.x1-(o.x2-o.x1)/u*6,o.y1-(o.y2-o.y1)/u*6)};
+ // a runner whose straight slide would pass through another player bends round them (same end spot)
+ const PLR=[...sv.querySelectorAll("circle[opacity]")].map(c=>[num(c,"cx"),num(c,"cy"),num(c,"r")]);
+ const bendOf=o=>{if(!o.ghost)return 0;const r=num(o.ghost,"r"),dx=o.gx-o.x1,dy=o.gy-o.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  const pv=lines.slice(0,lines.indexOf(o)).reverse().find(q=>q.ghost&&Math.hypot(q.gx-o.x1,q.gy-o.y1)<20);o.sx=pv?pv.sx:o.x1;o.sy=pv?pv.sy:o.y1;
+  const obs=PLR.filter(([px,py,pr])=>Math.hypot(px-o.x1,py-o.y1)>pr+3&&Math.hypot(px-o.sx,py-o.sy)>pr+3&&Math.hypot(px-o.gx,py-o.gy)>r+pr);
+  const cost=B=>{let c=0;for(let i=1;i<24;i++){const u=i/24,k=Math.sin(Math.PI*u)*B,x=o.x1+dx*u+nx*k,y=o.y1+dy*u+ny*k;obs.forEach(([px,py,pr])=>{c=Math.max(c,r+pr+1-Math.hypot(px-x,py-y))})}return c};
+  o.pc=cost;let best=0,bc=cost(0);if(bc<=2)return 0;
+  for(let m=1;m<=26&&bc>0;m++)for(const B of [m,-m]){const c=cost(B);if(c<bc){bc=c;best=B}if(bc<=0)break}
+  o.nx=nx;o.ny=ny;return best};
+ lines.forEach(o=>{o.B=bendOf(o)});
+ // two runs that cross at the same time (e.g. players swapping places): the later one bends round the earlier
+ for(let i=0;i+1<lines.length;i++){const A=lines[i],C=lines[i+1];if(A.k!=="run"||C.k!=="run"||!A.ghost||!C.ghost||C.nb||Math.hypot(C.x1-A.gx,C.y1-A.gy)<20)continue;
+  const dA=dur(A),dC=dur(C),lag=C.w?0:300+dA*.5,rr=num(A.ghost,"r")+num(C.ghost,"r")+1;
+  const at=(o,u,B)=>{const k=Math.sin(Math.PI*u)*B,L=Math.hypot(o.gx-o.x1,o.gy-o.y1)||1;return [o.x1+(o.gx-o.x1)*u-(o.gy-o.y1)/L*k,o.y1+(o.gy-o.y1)*u+(o.gx-o.x1)/L*k]};
+  const gap=B=>{let m=1e9;for(let t=0;t<=dA+lag+dC;t+=25){const ua=ease(Math.min(1,t/dA)),uc=ease(Math.max(0,Math.min(1,(t-lag)/dC)));if(t<lag)continue;const [ax,ay]=at(A,ua,A.B||0),[cx,cy]=at(C,uc,B);m=Math.min(m,Math.hypot(ax-cx,ay-cy))}return m};
+  if(gap(C.B||0)>=rr-2)continue;let best=C.B||0,bg=gap(best);
+  for(let m=2;m<=24&&bg<rr;m+=2)for(const B of [m,-m]){if(C.pc&&C.pc(B)>Math.max(2,C.pc(C.B||0)))continue;const v=gap(B);if(v>bg){bg=v;best=B}if(bg>=rr)break}
+  if(best){const L=Math.hypot(C.gx-C.x1,C.gy-C.y1)||1;C.nx=-(C.gy-C.y1)/L;C.ny=(C.gx-C.x1)/L;C.B=best}}
+ const off=(o,u)=>o.B?Math.sin(Math.PI*u)*o.B:0;
  const bpos=()=>ball?[num(ball,"x"),num(ball,"y")]:[0,0];
  const playGroup=async grp=>{
   grp.forEach(n=>{const b=useBd&&bdOf(n);if(b){const [c,t]=b;show(c);show(t);c.style.transformBox="fill-box";c.style.transformOrigin="center";
@@ -1084,8 +1103,8 @@ function playAns(qc,delay){
    if(o.ghost){show(o.ghost);o.ghost.setAttribute("cx",o.x1);o.ghost.setAttribute("cy",o.y1);o.ghost.setAttribute("fill-opacity",".9")}});
   const ms=Math.max(...S.map(x=>dur(x.o)));
   await tween(ms,u=>{S.forEach(({o,withBall})=>{grow(o.l,o,u);grow(o.glow,o,u);
-   if(o.ghost){o.ghost.setAttribute("cx",o.x1+(o.gx-o.x1)*u);o.ghost.setAttribute("cy",o.y1+(o.gy-o.y1)*u)}
-   if(withBall){const [tx,ty]=o.k==="run"?endOf(o):[o.x2,o.y2];ball.setAttribute("x",bx+(tx-bx)*u);ball.setAttribute("y",by+(ty-by)*u)}})});
+   const k=off(o,u);if(o.ghost){o.ghost.setAttribute("cx",o.x1+(o.gx-o.x1)*u+(k&&o.nx*k));o.ghost.setAttribute("cy",o.y1+(o.gy-o.y1)*u+(k&&o.ny*k))}
+   if(withBall){const [tx,ty]=o.k==="run"?endOf(o):[o.x2,o.y2],kb=o.k==="run"?k:0;ball.setAttribute("x",bx+(tx-bx)*u+(kb&&o.nx*kb));ball.setAttribute("y",by+(ty-by)*u+(kb&&o.ny*kb))}})});
   if(S.some(x=>x.withBall)&&ball&&ball.parentNode)ball.parentNode.appendChild(ball);
   const gh=S.filter(x=>x.o.ghost);if(gh.length)await tween(350,u=>gh.forEach(({o})=>o.ghost.setAttribute("fill-opacity",(.9+(parseFloat(o.gfo||".35")-.9)*u).toFixed(2))));
  };
