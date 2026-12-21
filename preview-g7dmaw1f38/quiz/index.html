@@ -988,6 +988,7 @@ function card(){
  const fb=app.querySelector("#fb");fb.className="fb";fb.innerHTML="";
  board();window.scrollTo(0,0);fit();
 }
+let fitT;window.addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(()=>{if(typeof S!=="undefined"&&S.q&&!S.answered)fit()},150)});
 function fit(){const f=app.querySelector(".qcard .front"),sv=f&&f.querySelector("svg.pitch"),o=f&&f.querySelector(".opts");if(!sv||!o||S.answered)return;
  sv.style.maxWidth="";const r=sv.getBoundingClientRect(),need=o.getBoundingClientRect().bottom+window.scrollY+14-innerHeight;
  if(need>0){const h=Math.max(r.height*.75,r.height-need);sv.style.maxWidth=Math.floor(r.width*h/r.height)+"px"}}
